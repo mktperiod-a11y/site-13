@@ -66,6 +66,10 @@ for (let i = 0; i < others.length; i += 4) {
     recent: Math.round(mean(days.slice(-28)) * unit * 10) / 10,
     before: Math.round(mean(days.slice(-56, -28)) * unit * 10) / 10,
     hits: days.slice(-56).reduce((s, x) => s + x, 0),
+    weekly: Array.from({ length: 12 }, (_, k) => {            // 오래된 주부터 12주
+      const end = days.length - (11 - k) * 7;
+      return Math.round(mean(days.slice(Math.max(0, end - 7), end)) * unit * 10) / 10;
+    }),
   });
   if (!anchorDone) { put(anchorId, got[0]); anchorDone = true; }
   pack.forEach((v, k) => put(v.id, got[k + 1]));

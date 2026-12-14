@@ -45,18 +45,63 @@ function changeCell(r) {
   return r.change > 0 ? `<span class="up">+${r.change}%</span>` : `<span class="down">${r.change}%</span>`;
 }
 
+// 12주 흐름을 보여 주는 작은 막대 그림. 숫자는 업체 쪽에 표로 있다.
+function spark(r) {
+  if (!r.bars.length) return '';
+  const max = Math.max(...r.bars, 1);
+  const rects = r.bars.map((v, i) => {
+    const h = Math.max(1, Math.round((v / max) * 18));
+    return `<rect x="${i * 5}" y="${20 - h}" width="4" height="${h}"/>`;
+  }).join('');
+  return `<svg class="spark" width="60" height="20" viewBox="0 0 60 20" role="img" aria-label="${esc(r.name)} 12주 흐름">${rects}</svg>`;
+}
+
 function table(w) {
   const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td>${r.rank}</td><td>${moveCell(r.move)}</td>` +
-    `<td class="name"><a href="${esc(home[r.id])}" rel="nofollow noopener">${esc(r.name)}</a></td>` +
+    `<td class="name"><a href="${BASE}/w/${r.id}/">${esc(r.name)}</a></td>` +
     `<td class="num">${r.total.toFixed(1)}</td><td class="num">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
-    `<td class="num">${changeCell(r)}</td></tr>`).join('\n');
+    `<td class="num">${changeCell(r)}</td><td class="wide">${spark(r)}</td></tr>`).join('\n');
   return `<table>
-<tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th>검색 관심도</th><th>4주 전 대비</th></tr>
+<tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th>검색 관심도</th><th>4주 전 대비</th><th class="wide">12주 흐름</th></tr>
 ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
 
-function page({ path, title, desc, body }) {
+// 이번 주에 눈에 띄는 곳 세 줄
+function highlights(w) {
+  const moving = w.rows.filter((r) => !r.few && r.change != null);
+  const up = moving.slice().sort((a, b) => b.change - a.change)[0];
+  const down = moving.slice().sort((a, b) => a.change - b.change)[0];
+  const most = w.rows.slice().sort((a, b) => (b.index || 0) - (a.index || 0))[0];
+  const link = (r) => `<a href="${BASE}/w/${r.id}/">${esc(r.name)}</a>`;
+  const lines = [`가장 많이 찾은 곳: ${link(most)}`];
+  if (up && up.change > 0) lines.push(`가장 많이 늘어난 곳: ${link(up)} <span class="up">+${up.change}%</span>`);
+  if (down && down.change < 0) lines.push(`가장 많이 줄어든 곳: ${link(down)} <span class="down">${down.change}%</span>`);
+  return `<div class="box"><b>이번 주 한눈에</b><ul class="plain">${lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+}
+
+// 업체 쪽에 넣는 12주 막대 그림
+function chart(r, weekDate) {
+  const max = Math.max(...r.bars, 1);
+  const top = Math.ceil(max / 10) * 10;
+  const H = 120, W = 12 * 40;
+  const label = (k) => { const d = addDays(weekDate, -7 * (11 - k) - 1); return `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`; };
+  const bars = r.bars.map((v, i) => {
+    const h = Math.max(1, Math.round((v / top) * H));
+    return `<g><title>${label(i)}까지 한 주: ${v.toFixed(1)}</title><rect class="hit" x="${40 + i * 40}" y="10" width="40" height="${H}"/>` +
+      `<rect class="bar" x="${48 + i * 40}" y="${10 + H - h}" width="24" height="${h}"/></g>`;
+  }).join('');
+  const ticks = [0, 3, 6, 9, 11].map((i) => `<text x="${60 + i * 40}" y="${H + 26}" text-anchor="middle">${label(i)}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W + 50} ${H + 34}" role="img" aria-label="${esc(r.name)} 최근 12주 검색 관심도">
+<line class="grid" x1="40" y1="10" x2="${W + 40}" y2="10"/><line class="grid" x1="40" y1="${10 + H / 2}" x2="${W + 40}" y2="${10 + H / 2}"/>
+<text x="34" y="14" text-anchor="end">${top}</text><text x="34" y="${14 + H / 2}" text-anchor="end">${top / 2}</text><text x="34" y="${14 + H}" text-anchor="end">0</text>
+${bars}
+<line class="axis" x1="40" y1="${10 + H}" x2="${W + 40}" y2="${10 + H}"/>
+${ticks}
+</svg>`;
+}
+
+function page({ path, title, desc, body, extra }) {
   const url = SITE + path;
   return `<!DOCTYPE html>
 <html lang="ko">
@@ -76,7 +121,7 @@ function page({ path, title, desc, body }) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE}/og.png">
 <link rel="icon" type="image/svg+xml" href="${BASE}/favicon.svg">
-<link rel="stylesheet" href="${BASE}/style.css">
+<link rel="stylesheet" href="${BASE}/style.css">${extra || ''}
 </head>
 <body>
 <div id="wrap">
@@ -93,7 +138,7 @@ ${body}
 const notes = (w) => `<ul class="note">
 <li>점수는 100점 만점입니다. 검색 관심도 70점과 최근 추세 30점을 더합니다. <a href="${BASE}/about/">자세히 보기</a></li>
 <li>검색 관심도는 구글에서 업체 이름을 찾은 정도입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
-<li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다.</li>
+<li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다. 업체 이름을 누르면 12주 기록이 나옵니다.</li>
 <li>${w.first ? '첫 집계라서 변동은 다음 주부터 표시됩니다.' : '변동은 바로 앞 주 순위와 견준 값입니다.'}</li>
 </ul>`;
 
@@ -112,8 +157,13 @@ await emit('/', page({
   path: '/',
   title: `${site.name} - 웹하드 순위 (${latest.label})`,
   desc: `${site.name}는 웹하드 ${latest.rows.length}곳의 순위를 매주 월요일에 새로 매깁니다. ${latest.label} 1~3위는 ${top3}입니다.`,
+  extra: `\n<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'ItemList', name: `${latest.label} 웹하드 순위`,
+    itemListElement: latest.rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.name, url: `${SITE}/w/${r.id}/` })),
+  })}</script>`,
   body: `<h1>${latest.label} 웹하드 순위</h1>
 <p class="stamp">집계일 ${dot(latest.week)} (월) · 다음 갱신 ${dot(addDays(latest.week, 7))} (월)</p>
+${highlights(latest)}
 ${table(latest)}
 ${notes(latest)}
 <h2>지난 순위</h2>
@@ -131,6 +181,36 @@ for (const w of weeks) {
 <p class="stamp">집계일 ${dot(w.week)} (월) · 이 주의 기록은 바뀌지 않습니다.</p>
 ${table(w)}
 ${notes(w)}`,
+  }));
+}
+
+for (const r of latest.rows) {
+  const v = vendors.find((x) => x.id === r.id);
+  const past = weeks.slice().reverse().map((w) => ({ w, row: w.rows.find((x) => x.id === r.id) })).filter((x) => x.row).slice(0, 12);
+  const trendWord = r.index == null ? '확인 안 됨' : r.few ? '자료가 적어 재지 못함' : `${r.change > 0 ? '+' : ''}${r.change}%`;
+  await emit(`/w/${r.id}/`, page({
+    path: `/w/${r.id}/`,
+    title: `${r.name} 순위와 검색 관심도 - ${site.name}`,
+    desc: `${r.name}는 ${latest.label} 웹하드 순위 ${latest.rows.length}곳 중 ${r.rank}위입니다. 점수 ${r.total.toFixed(1)}점, 검색 관심도 ${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}.`,
+    body: `<h1>${esc(r.name)}</h1>
+<p class="stamp">${latest.label} 기준 · ${latest.rows.length}곳 중 ${r.rank}위</p>
+<table>
+<tr><th>순위</th><th>점수</th><th>검색 관심도 (70점)</th><th>최근 추세 (30점)</th></tr>
+<tr><td>${r.rank}위 ${moveCell(r.move)}</td><td>${r.total.toFixed(1)}</td><td>${r.levelPts.toFixed(1)}점<br><span class="dim">관심도 ${r.index == null ? '-' : r.index.toFixed(1)}</span></td><td>${r.trendPts.toFixed(1)}점<br><span class="dim">4주 전 대비 ${trendWord}</span></td></tr>
+</table>
+<p><a href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 가기</a></p>
+${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
+<p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 막대에 마우스를 올리면 값이 나옵니다.</p>
+${chart(r, latest.week)}
+<table class="small">
+<tr><th>주(끝나는 날)</th>${r.bars.map((_, i) => `<td>${dot(addDays(latest.week, -7 * (11 - i) - 1)).slice(5)}</td>`).join('')}</tr>
+<tr><th>관심도</th>${r.bars.map((b) => `<td>${b.toFixed(1)}</td>`).join('')}</tr>
+</table>` : ''}
+<h2>순위 기록</h2>
+<table>
+<tr><th>주차</th><th>순위</th><th>점수</th><th>검색 관심도</th></tr>
+${past.map(({ w, row }) => `<tr><td><a href="${BASE}/week/${w.week}/">${w.label}</a></td><td>${row.rank}위</td><td>${row.total.toFixed(1)}</td><td>${row.index == null ? '-' : row.index.toFixed(1)}</td></tr>`).join('\n')}
+</table>`,
   }));
 }
 

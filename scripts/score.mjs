@@ -14,7 +14,12 @@ export function rank(entries) {
     const index = e.recent == null ? null : Math.round((e.recent / top) * 1000) / 10;
     const level = index == null ? 0 : Math.sqrt(index / 100) * 70;
     const t = trendPoints(e);
-    return { ...e, index, change: t.change, few: t.few, total: Math.round((level + t.pts) * 10) / 10 };
+    return {
+      ...e, index, change: t.change, few: t.few,
+      levelPts: Math.round(level * 10) / 10, trendPts: Math.round(t.pts * 10) / 10,
+      bars: (e.weekly || []).map((v) => Math.round((v / top) * 1000) / 10),
+      total: Math.round((level + t.pts) * 10) / 10,
+    };
   });
   rows.sort((a, b) => b.total - a.total || (b.index || 0) - (a.index || 0) || a.name.localeCompare(b.name, 'ko'));
   rows.forEach((r, i) => { r.rank = i + 1; });
