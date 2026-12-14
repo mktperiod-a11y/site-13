@@ -108,7 +108,8 @@ summary:before { content: "▸"; color: var(--navy); }
 details[open] > summary:before { content: "▾"; }
 summary span { font-size: 13px; font-weight: normal; color: var(--sub); }
 summary a { margin-left: auto; }
-.kv .t a { float: right; }
+.kv .t { display: flex; justify-content: space-between; align-items: center; }
+.kv .t a { padding: 0; line-height: 1.3; }
 .kv div > a:first-child { white-space: nowrap; }
 .kv div .k { text-align: right; }
 .jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
@@ -121,8 +122,9 @@ table.grid th a { color: inherit; }
 .more a, .more a:visited { border: 1px solid var(--line); border-radius: 999px; padding: 4px 13px; font-size: 13px; color: var(--ink); text-decoration: none; }
 .more a:hover { border-color: var(--navy); color: var(--navy); }
 @media (max-width: 520px) { .kv div { flex-wrap: wrap; } .kv div .k { font-size: 13px; } }
-/* 보조 링크: 밑줄 없는 회색 글자에 화살표 */
-.stamp a, .note a, .note2 a, #foot a, .kv .t a, summary a, .stamp a:visited, .note a:visited, .note2 a:visited, #foot a:visited, .kv .t a:visited, summary a:visited { color: var(--sub); font-size: 13px; font-weight: normal; text-decoration: none; white-space: nowrap; }
-.stamp a:after, .note a:after, .note2 a:after, #foot a:after, .kv .t a:after, summary a:after { content: " ›"; }
-.stamp a:hover, .note a:hover, .note2 a:hover, #foot a:hover, .kv .t a:hover, summary a:hover { color: var(--navy); }
+/* 글자 버튼: 본문보다 진한 글자에 초록 화살표 */
+.stamp a, .note a, .note2 a, #foot a, .kv .t a, summary a, .stamp a:visited, .note a:visited, .note2 a:visited, #foot a:visited, .kv .t a:visited, summary a:visited { color: #2b3443; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; display: inline-block; padding: 3px 0; }
+.stamp a:after, .note a:after, .note2 a:after, #foot a:after, .kv .t a:after, summary a:after { content: "›"; margin-left: 4px; color: var(--navy); font-weight: bold; }
+.stamp a:hover, .note a:hover, .note2 a:hover, #foot a:hover, .kv .t a:hover, summary a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+#foot a, #foot a:visited { font-size: 13px; }
 table.grid th a, table.grid th a:visited { text-decoration: none; }
