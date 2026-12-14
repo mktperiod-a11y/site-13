@@ -1,5 +1,6 @@
 // data/ 의 주간 기록으로 _site/ 를 만든다.  사용: node scripts/build.mjs [--base-path /site-13]
-import { readFile, writeFile, mkdir, readdir, rm, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, rm, copyFile, cp } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { rank } from './score.mjs';
 import { weekLabel } from './week.mjs';
 
@@ -32,6 +33,9 @@ for (const f of files) {
 if (!weeks.length) throw new Error('주간 기록이 없습니다. npm run collect 를 먼저 돌리세요.');
 const latest = weeks[weeks.length - 1];
 
+const icon = (id, size) => (existsSync(new URL(`src/icon/${id}.png`, root))
+  ? `<img class="ic" src="${BASE}/icon/${id}.png" alt="" width="${size}" height="${size}" loading="lazy">` : `<span class="ic none"></span>`);
+
 function moveCell(m) {
   if (m === null || m === 0) return '<span class="dim">-</span>';
   if (m === 'new') return '<span class="new">신규</span>';
@@ -58,11 +62,12 @@ function spark(r) {
 
 function table(w) {
   const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td><span class="rk">${r.rank}</span></td><td>${moveCell(r.move)}</td>` +
-    `<td class="name"><a href="${BASE}/w/${r.id}/">${esc(r.name)}</a></td>` +
-    `<td class="score">${r.total.toFixed(1)}</td><td class="num">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
-    `<td class="num">${changeCell(r)}</td><td class="wide">${spark(r)}</td></tr>`).join('\n');
+    `<td class="name"><a href="${BASE}/w/${r.id}/">${icon(r.id, 28)}${esc(r.name)}</a></td>` +
+    `<td class="score">${r.total.toFixed(1)}</td><td class="num mid">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
+    `<td class="num">${changeCell(r)}</td><td class="wide">${spark(r)}</td>` +
+    `<td><a class="out" href="${esc(home[r.id])}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">바로가기</a></td></tr>`).join('\n');
   return `<table>
-<tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th>검색 관심도</th><th>4주 전 대비</th><th class="wide">12주 흐름</th></tr>
+<tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th class="mid">검색 관심도</th><th>4주 전 대비</th><th class="wide">12주 흐름</th><th>홈페이지</th></tr>
 ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
@@ -193,7 +198,7 @@ for (const r of latest.rows) {
     path: `/w/${r.id}/`,
     title: `${r.name} 순위와 검색 관심도 - ${site.name}`,
     desc: `${r.name}는 ${latest.label} 웹하드 순위 ${latest.rows.length}곳 중 ${r.rank}위입니다. 점수 ${r.total.toFixed(1)}점, 검색 관심도 ${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}.`,
-    body: `<h1>${esc(r.name)}</h1>
+    body: `<h1>${icon(r.id, 36)}${esc(r.name)}</h1>
 <p class="stamp">${latest.label} 기준 · ${latest.rows.length}곳 중 ${r.rank}위</p>
 <table>
 <tr><th>순위</th><th>점수</th><th>검색 관심도 (70점)</th><th>최근 추세 (30점)</th></tr>
@@ -262,6 +267,7 @@ await writeFile(new URL('404.html', out), page({
   body: `<h1>없는 페이지입니다</h1><p><a href="${BASE}/">이번 주 순위로 가기</a></p>`,
 }).replace('content="index, follow"', 'content="noindex"'));
 
+await cp(new URL('src/icon/', root), new URL('icon/', out), { recursive: true }).catch(() => {});
 for (const f of ['style.css', 'favicon.svg', 'og.png']) {
   await copyFile(new URL('src/' + f, root), new URL(f, out)).catch(() => {});
 }

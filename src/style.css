@@ -28,6 +28,13 @@ td.name a { color: var(--ink); text-decoration: none; }
 td.name a:hover { color: var(--link); text-decoration: underline; }
 td.num { text-align: right; }
 td.score { text-align: right; font-weight: bold; color: var(--navy); }
+td.name a { display: inline-flex; align-items: center; gap: 8px; }
+.ic { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line); flex: none; vertical-align: middle; background: #fff; }
+.ic.none { display: inline-block; background: var(--tint); }
+h1 .ic { width: 36px; height: 36px; border-radius: 8px; margin-right: 10px; }
+.out { display: inline-block; padding: 5px 9px; border: 1px solid var(--navy); border-radius: 4px; color: var(--navy); font-size: 13px; font-weight: bold; text-decoration: none; white-space: nowrap; }
+.out:visited { color: var(--navy); }
+.out:hover { background: var(--navy); color: #fff; }
 .rk { display: inline-block; min-width: 24px; line-height: 24px; border-radius: 4px; font-weight: bold; }
 tr.top .rk { background: var(--navy); color: #fff; }
 .up { color: #c62828; }
@@ -61,7 +68,12 @@ table.small th, table.small td { padding: 4px; }
 
 @media (max-width: 520px) {
   body { padding: 0 10px; }
-  .wide { display: none; }
+  .wide, .mid { display: none; }
+  .out { padding: 9px 5px; font-size: 12px; }
+  td.num { white-space: nowrap; }
+  td.num .dim { font-size: 12px; letter-spacing: -0.5px; }
+  .ic { width: 24px; height: 24px; }
+  td.name a { gap: 6px; }
   th { font-size: 12px; letter-spacing: -0.5px; }
   th, td { padding: 9px 3px; }
   td { font-size: 14px; }
