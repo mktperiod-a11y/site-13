@@ -67,7 +67,8 @@ function table(w) {
     `<td class="num">${changeCell(r)}</td><td class="wide">${spark(r)}</td>` +
     `<td><a class="out" href="${esc(home[r.id])}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">바로가기</a></td></tr>`).join('\n');
   return `<table>
-<tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th class="mid">검색 관심도</th><th>4주 전 대비</th><th class="wide">12주 흐름</th><th>홈페이지</th></tr>
+<caption class="vh">${w.label} 웹하드 순위</caption>
+<tr><th scope="col">순위</th><th scope="col">변동</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col">4주 전 대비</th><th scope="col" class="wide">12주 흐름</th><th scope="col">홈페이지</th></tr>
 ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
@@ -185,7 +186,7 @@ for (const w of weeks) {
     title: `${w.label} 웹하드 순위 - ${site.name}`,
     desc: `${w.label} 웹하드 순위 기록입니다. 1위 ${w.rows[0].name}, 2위 ${w.rows[1].name}, 3위 ${w.rows[2].name}.`,
     body: `<h1>${w.label} 웹하드 순위</h1>
-<p class="stamp">집계일 ${dot(w.week)} (월) · <a href="${BASE}/month/${w.year}-${String(w.month).padStart(2, '0')}/">${w.year}년 ${w.month}월 정리 보기</a></p>
+<p class="stamp">집계일 ${dot(w.week)} (월) <a href="${BASE}/month/${w.year}-${String(w.month).padStart(2, '0')}/">${w.year}년 ${w.month}월 정리 보기</a></p>
 ${table(w)}
 ${notes(w)}`,
   }));
@@ -209,15 +210,17 @@ for (const r of latest.rows) {
 </div>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 바로가기</a>
 ${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
-<p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 막대에 마우스를 올리면 값이 나옵니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
+<p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 주별 값은 아래 표에 있습니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
 ${chart(r, latest.week)}
 <div class="scroll"><table class="small">
-<tr><th>주(끝나는 날)</th>${r.bars.map((_, i) => `<td>${dot(addDays(latest.week, -7 * (11 - i) - 1)).slice(5)}</td>`).join('')}</tr>
-<tr><th>관심도</th>${r.bars.map((b) => `<td>${b.toFixed(1)}</td>`).join('')}</tr>
+<caption class="vh">${esc(r.name)} 주별 검색 관심도</caption>
+<tr><th scope="row">주(끝나는 날)</th>${r.bars.map((_, i) => `<td>${dot(addDays(latest.week, -7 * (11 - i) - 1)).slice(5)}</td>`).join('')}</tr>
+<tr><th scope="row">관심도</th>${r.bars.map((b) => `<td>${b.toFixed(1)}</td>`).join('')}</tr>
 </table></div>` : ''}
 <h2>순위 기록</h2>
-<table>
-<tr><th>주차</th><th>순위</th><th>점수</th><th>검색 관심도</th></tr>
+<table class="log">
+<caption class="vh">${esc(r.name)} 주차별 순위 기록</caption>
+<tr><th scope="col">주차</th><th scope="col">순위</th><th scope="col">점수</th><th scope="col">검색 관심도</th></tr>
 ${past.map(({ w, row }) => `<tr><td><a href="${BASE}/week/${w.week}/">${w.label}</a></td><td>${row.rank}위</td><td>${row.total.toFixed(1)}</td><td>${row.index == null ? '-' : row.index.toFixed(1)}</td></tr>`).join('\n')}
 </table>`,
   }));
@@ -268,14 +271,15 @@ for (const [year, inYear] of years) {
       title: `${year}년 ${month}월 웹하드 순위 정리 - ${site.name}`,
       desc: `${year}년 ${month}월 한 달 동안의 웹하드 순위를 주차별로 모았습니다. 평균 순위가 가장 높은 곳은 ${t[0].name}입니다.`,
       body: `<h1>${year}년 ${month}월 순위 정리</h1>
-<p class="stamp">${month}월에 집계한 ${list.length}주의 순위를 한 표에 모았습니다. · <a href="${BASE}/year/${year}/">${year}년 정리 보기</a></p>
+<p class="stamp">${month}월에 집계한 ${list.length}주의 순위를 한 표에 모았습니다. <a href="${BASE}/year/${year}/">${year}년 정리 보기</a></p>
 ${digest(list, t)}
 <h2>주차별 순위</h2>
 <div class="scroll"><table class="grid">
-<tr><th>웹하드</th><th>평균</th>${list.map((w) => `<th><a href="${BASE}/week/${w.week}/">${w.nth}주차</a></th>`).join('')}</tr>
+<caption class="vh">${year}년 ${month}월 주차별 순위</caption>
+<tr><th scope="col">웹하드</th><th scope="col">평균</th>${list.map((w) => `<th scope="col"><a href="${BASE}/week/${w.week}/">${w.nth}주차</a></th>`).join('')}</tr>
 ${t.map((v) => `<tr><td class="name"><a href="${BASE}/w/${v.id}/">${icon(v.id, 28)}${esc(v.name)}</a></td><td class="score">${v.avg.toFixed(1)}</td>${list.map((w) => rankCell(v.ranks.get(w.week))).join('')}</tr>`).join('\n')}
 </table></div>
-<p class="note2">숫자는 그 주의 순위입니다. 평균이 낮을수록 순위가 높습니다.</p>`,
+<p class="note2"><span class="mo">표를 옆으로 밀면 나머지 주가 나옵니다. </span>숫자는 그 주의 순위입니다. 평균이 낮을수록 순위가 높습니다.</p>`,
     }));
   }
   const t = tally(inYear);
@@ -290,10 +294,11 @@ ${t.map((v) => `<tr><td class="name"><a href="${BASE}/w/${v.id}/">${icon(v.id, 2
 ${digest(inYear, t)}
 <h2>달별 평균 순위</h2>
 <div class="scroll"><table class="grid">
-<tr><th>웹하드</th><th>연 평균</th><th>1위 횟수</th>${monthKeys.map((m) => `<th><a href="${BASE}/month/${year}-${pad(m)}/">${m}월</a></th>`).join('')}</tr>
+<caption class="vh">${year}년 달별 평균 순위</caption>
+<tr><th scope="col">웹하드</th><th scope="col">연 평균</th><th scope="col">1위 횟수</th>${monthKeys.map((m) => `<th scope="col"><a href="${BASE}/month/${year}-${pad(m)}/">${m}월</a></th>`).join('')}</tr>
 ${t.map((v) => `<tr><td class="name"><a href="${BASE}/w/${v.id}/">${icon(v.id, 28)}${esc(v.name)}</a></td><td class="score">${v.avg.toFixed(1)}</td><td>${v.firsts || '<span class="dim">-</span>'}</td>${monthKeys.map((m) => { const a = monthAvg(v, m); return a == null ? '<td class="dim">-</td>' : `<td${a <= 3 ? ' class="hi"' : ''}>${a.toFixed(1)}</td>`; }).join('')}</tr>`).join('\n')}
 </table></div>
-<p class="note2">달별 숫자는 그 달 주차 순위의 평균입니다. 달 이름을 누르면 주차별 순위가 나옵니다.</p>`,
+<p class="note2"><span class="mo">표를 옆으로 밀면 나머지 달이 나옵니다. </span>달별 숫자는 그 달 주차 순위의 평균입니다. 달 이름을 누르면 주차별 순위가 나옵니다.</p>`,
   }));
 }
 
@@ -310,9 +315,10 @@ ${yearKeys.map((year, yi) => {
     const inner = months.map(([month, list]) => `<div class="kv"><b class="t">${month}월 <a href="${BASE}/month/${year}-${pad(month)}/">월간 정리</a></b>
 ${list.slice().reverse().map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.nth}주차</a><span class="k">${w.rows.slice(0, 3).map((r) => `${r.rank}위 ${esc(r.name)}`).join(' · ')}</span></div>`).join('\n')}
 </div>`).join('\n');
-    return `<details id="y${year}"${yi === 0 ? ' open' : ''}><summary>${year}년 <span>${years.get(year).length}주</span><a href="${BASE}/year/${year}/">연간 정리</a></summary>
+    return `<section class="yr" id="y${year}"><a class="yl" href="${BASE}/year/${year}/" aria-label="${year}년 연간 정리">연간 정리</a>
+<details${yi === 0 ? ' open' : ''}><summary>${year}년 <span>${years.get(year).length}주</span></summary>
 ${inner}
-</details>`;
+</details></section>`;
   }).join('\n')}`,
 }));
 
@@ -349,7 +355,7 @@ await writeFile(new URL('404.html', out), page({
   path: '/404.html',
   title: `없는 페이지 - ${site.name}`,
   desc: '찾는 페이지가 없습니다.',
-  body: `<h1>없는 페이지입니다</h1><p><a href="${BASE}/">이번 주 순위로 가기</a></p>`,
+  body: `<h1>없는 페이지입니다</h1><p class="note2"><a href="${BASE}/">이번 주 순위로 가기</a></p>`,
 }).replace('content="index, follow"', 'content="noindex"'));
 
 await cp(new URL('src/icon/', root), new URL('icon/', out), { recursive: true }).catch(() => {});
