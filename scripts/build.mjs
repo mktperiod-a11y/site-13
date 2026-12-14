@@ -394,7 +394,6 @@ await emit('/about/', page({
 <p class="stamp">공개 자료 세 곳을 매주 월요일 같은 방법으로 계산합니다.</p>
 <div class="kv"><b class="t">한눈에</b>
 <div><span class="k">자료</span><span>구글 트렌드 · 네이버 데이터랩 · Tranco</span></div>
-<div><span class="k">대상</span><span>웹하드 ${latest.rows.length}곳</span></div>
 <div><span class="k">갱신</span><span>매주 월요일 아침</span></div>
 <div><span class="k">점수</span><span>70~100점</span></div>
 </div>
