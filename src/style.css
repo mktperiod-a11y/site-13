@@ -1,4 +1,4 @@
-:root { --ink: #1c2330; --sub: #667085; --line: #e3e6ec; --navy: #22386b; --link: #1f4fa3; --tint: #f5f7fb; }
+:root { --ink: #1c2330; --sub: #667085; --line: #e3e6ec; --navy: #3f7d1a; --link: #1f4fa3; --tint: #f4f9ec; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 0 14px; background: #fff; color: var(--ink); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif; -webkit-text-size-adjust: 100%; }
 #wrap { max-width: 800px; margin: 0 auto; }
@@ -21,7 +21,7 @@ h2 { font-size: 16px; margin: 30px 0 8px; padding-left: 8px; border-left: 3px so
 
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: center; }
-th { background: var(--tint); color: #47516b; font-size: 13px; font-weight: bold; white-space: nowrap; border-top: 1px solid #cfd5e2; border-bottom: 1px solid #cfd5e2; }
+th { background: var(--tint); color: #3d4a33; font-size: 13px; font-weight: bold; white-space: nowrap; border-top: 1px solid #cfe0b8; border-bottom: 1px solid #cfe0b8; }
 tr:hover td { background: #fafbfd; }
 td.name { text-align: left; font-weight: bold; }
 td.name a { color: var(--ink); text-decoration: none; }
@@ -36,7 +36,7 @@ tr.top .rk { background: var(--navy); color: #fff; }
 .dim { color: #98a1b3; }
 
 .box { background: var(--tint); border-left: 3px solid var(--navy); padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
-.box b { font-size: 13px; color: #47516b; }
+.box b { font-size: 13px; color: #3d4a33; }
 ul.plain { padding-left: 18px; margin: 4px 0; }
 .note { color: var(--sub); font-size: 13px; margin: 10px 0 0; padding-left: 18px; }
 .go { display: inline-block; margin: 14px 0 0; padding: 9px 14px; border: 1px solid var(--navy); border-radius: 4px; color: var(--navy); text-decoration: none; font-weight: bold; }
@@ -44,10 +44,10 @@ ul.plain { padding-left: 18px; margin: 4px 0; }
 .go:hover { background: var(--tint); }
 
 .spark { vertical-align: middle; }
-.spark rect { fill: #7d8db3; }
+.spark rect { fill: #8fbf55; }
 .chart { width: 100%; max-width: 560px; height: auto; display: block; }
 .chart text { font-size: 11px; fill: var(--sub); }
-.chart .bar { fill: #5b6f9c; }
+.chart .bar { fill: #6fa52e; }
 .chart g:hover .bar { fill: var(--navy); }
 .chart .hit { fill: transparent; }
 .chart .grid { stroke: var(--line); }
