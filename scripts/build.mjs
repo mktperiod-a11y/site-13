@@ -188,7 +188,6 @@ ${notes(latest)}
 <div><span class="k">자료</span><span>구글 트렌드 · 네이버 데이터랩 · Tranco 공개 자료</span></div>
 <div><span class="k">집계</span><span>매주 월요일 자동 집계, 임의 조정 없음</span></div>
 <div><span class="k">대가</span><span>광고·협찬에 따른 순위 변경 없음</span></div>
-<div><span class="k">기록</span><span>지난 ${weeks.length}주 순위 전체 공개</span></div>
 </div>
 <h2>지난 순위</h2>
 <div class="kv"><b class="t">최근 기록 <a href="${BASE}/week/">전체 보기</a></b>
