@@ -151,3 +151,4 @@ table.log td a:hover { color: var(--navy); text-decoration: underline; }
 .scroll table.grid td:first-child, .scroll table.grid th:first-child { box-shadow: 1px 0 0 var(--line); }
 @media (max-width: 520px) { .mo { display: inline; } }
 a:focus-visible, summary:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 3px; }
+@media (min-width: 521px) { table.grid th, table.grid td { padding: 9px 4px; font-size: 14px; } }

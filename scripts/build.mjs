@@ -28,7 +28,7 @@ for (const f of files) {
     const before = prev && prev.rows.find((p) => p.id === r.id);
     r.move = !prev ? null : before ? before.rank - r.rank : 'new';
   }
-  weeks.push({ week: w.week, label: weekLabel(w.week), ...weekParts(w.week), rows, first: !prev });
+  weeks.push({ week: w.week, label: weekLabel(w.week), ...weekParts(w.week), rows, first: !prev, backfilled: !!w.backfilled });
 }
 if (!weeks.length) throw new Error('주간 기록이 없습니다. npm run collect 를 먼저 돌리세요.');
 const latest = weeks[weeks.length - 1];
@@ -319,7 +319,7 @@ ${list.slice().reverse().map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.
 <details${yi === 0 ? ' open' : ''}><summary>${year}년 <span>${years.get(year).length}주</span></summary>
 ${inner}
 </details></section>`;
-  }).join('\n')}`,
+  }).join('\n')}${weeks.some((w) => w.backfilled) ? `\n<p class="note2">${weeks.filter((w) => w.backfilled).at(-1).label}까지는 구글 트렌드에 남아 있는 지난 자료로 한꺼번에 계산한 기록입니다. 그 뒤로는 매주 월요일에 받아 쌓습니다.</p>` : ''}`,
 }));
 
 await emit('/about/', page({
