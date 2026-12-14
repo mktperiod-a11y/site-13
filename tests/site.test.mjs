@@ -23,8 +23,9 @@ test('점수와 순위', () => {
     { id: 'c', name: '다', recent: null, before: null, hits: 0 },
   ]);
   assert.deepEqual(rows.map((r) => r.id), ['b', 'a', 'c']);
-  assert.equal(rows[0].total, 85);
-  assert.equal(rows[2].total, 0);
+  assert.equal(rows[0].total, 95.5);
+  assert.equal(rows[2].total, 70);
+  assert.ok(rows.every((r) => r.total >= 70 && r.total <= 100));
 });
 
 test('빌드 결과의 내부 링크가 끊기지 않는다', () => {

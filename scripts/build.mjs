@@ -142,7 +142,7 @@ ${body}
 }
 
 const notes = (w) => `<ul class="note">
-<li>점수는 100점 만점입니다. 검색 관심도와 최근 추세를 함께 봅니다. <a href="${BASE}/about/">자세히 보기</a></li>
+<li>점수는 70점에서 100점 사이로 매깁니다. 검색 관심도와 최근 추세를 함께 봅니다. <a href="${BASE}/about/">자세히 보기</a></li>
 <li>검색 관심도는 구글에서 업체 이름을 찾은 정도입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
 <li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다. 업체 이름을 누르면 12주 기록이 나옵니다.</li>
 <li>${w.first ? '첫 집계라서 변동은 다음 주부터 표시됩니다.' : '변동은 바로 앞 주 순위와 견준 값입니다.'}</li>
@@ -193,25 +193,27 @@ ${notes(w)}`,
 for (const r of latest.rows) {
   const v = vendors.find((x) => x.id === r.id);
   const past = weeks.slice().reverse().map((w) => ({ w, row: w.rows.find((x) => x.id === r.id) })).filter((x) => x.row).slice(0, 12);
-  const trendWord = r.index == null ? '확인 안 됨' : r.few ? '자료가 적어 재지 못함' : `${r.change > 0 ? '+' : ''}${r.change}%`;
   await emit(`/w/${r.id}/`, page({
     path: `/w/${r.id}/`,
     title: `${r.name} 순위와 검색 관심도 - ${site.name}`,
     desc: `${r.name}는 ${latest.label} 웹하드 순위 ${latest.rows.length}곳 중 ${r.rank}위입니다. 점수 ${r.total.toFixed(1)}점, 검색 관심도 ${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}.`,
     body: `<h1>${icon(r.id, 36)}${esc(r.name)}</h1>
-<p class="stamp">${latest.label} 기준 · ${latest.rows.length}곳 중 ${r.rank}위</p>
-<table>
-<tr><th>순위</th><th>점수</th><th>검색 관심도</th><th>4주 전 대비</th></tr>
-<tr><td>${r.rank}위 ${moveCell(r.move)}</td><td>${r.total.toFixed(1)}</td><td>${r.index == null ? '-' : r.index.toFixed(1)}</td><td>${trendWord}</td></tr>
-</table>
-<a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 가기</a>
+<p class="stamp">${latest.label} 기준 · 집계일 ${dot(latest.week)} (월)</p>
+<div class="kv"><b class="t">이번 주 기록</b>
+<div><span class="k">순위</span><span><b>${r.rank}위</b> <span class="dim">/ ${latest.rows.length}곳</span></span></div>
+<div><span class="k">지난주 대비</span><span>${r.move === null ? '<span class="dim">첫 집계</span>' : moveCell(r.move)}</span></div>
+<div><span class="k">점수</span><span><b class="sc">${r.total.toFixed(1)}</b></span></div>
+<div><span class="k">검색 관심도</span><span><b>${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}</b></span></div>
+<div><span class="k">4주 전 대비</span><span>${changeCell(r)}</span></div>
+</div>
+<a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 바로가기</a>
 ${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
 <p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 막대에 마우스를 올리면 값이 나옵니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
 ${chart(r, latest.week)}
-<table class="small">
+<div class="scroll"><table class="small">
 <tr><th>주(끝나는 날)</th>${r.bars.map((_, i) => `<td>${dot(addDays(latest.week, -7 * (11 - i) - 1)).slice(5)}</td>`).join('')}</tr>
 <tr><th>관심도</th>${r.bars.map((b) => `<td>${b.toFixed(1)}</td>`).join('')}</tr>
-</table>` : ''}
+</table></div>` : ''}
 <h2>순위 기록</h2>
 <table>
 <tr><th>주차</th><th>순위</th><th>점수</th><th>검색 관심도</th></tr>
@@ -250,7 +252,7 @@ await emit('/about/', page({
 <p>최근 4주 동안 업체 이름을 얼마나 찾았는지 봅니다. 가장 많이 찾은 곳을 100으로 두고 견줍니다.</p></div>
 <div class="rule"><div class="head"><b>최근 추세</b></div>
 <p>최근 4주를 그 앞 4주와 견줘 찾는 사람이 늘고 있는지 줄고 있는지 봅니다. 찾는 사람이 너무 적어 추세를 재기 어려운 곳은 "자료 적음"으로 적습니다.</p></div>
-<p class="note2">두 가지를 합쳐 100점 만점으로 점수를 냅니다. 검색 관심도를 더 크게 반영합니다.</p>
+<p class="note2">두 가지를 합쳐 70점에서 100점 사이로 점수를 냅니다. 가장 낮은 점수가 70점이고, 검색 관심도를 더 크게 반영합니다.</p>
 <h2>알아 둘 점</h2>
 <ul class="plain">
 <li>많이 찾는다고 꼭 좋은 곳은 아닙니다. 이 순위는 요즘 사람들이 어디를 많이 찾는지를 보여 줍니다.</li>

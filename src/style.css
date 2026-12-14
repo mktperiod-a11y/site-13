@@ -70,7 +70,13 @@ ul.plain li:before { content: ""; position: absolute; left: 3px; top: 13px; widt
 .chart .hit { fill: transparent; }
 .chart .grid { stroke: var(--line); }
 .chart .axis { stroke: #8b93a5; }
-table.small { font-size: 12px; margin-top: 8px; }
+table.small { font-size: 12px; }
+.scroll { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.scroll table.small th, .scroll table.small td { border-top: 0; white-space: nowrap; }
+.scroll table.small tr:last-child th, .scroll table.small tr:last-child td { border-bottom: 0; }
+.kv .sc { color: var(--navy); font-size: 16px; }
+.chart { margin-top: 6px; }
+h1 { display: flex; align-items: center; }
 table.small th, table.small td { padding: 4px; }
 
 #foot { border-top: 1px solid var(--line); margin-top: 40px; padding: 16px 0 30px; color: var(--sub); font-size: 13px; }
@@ -93,6 +99,5 @@ table.small th, table.small td { padding: 4px; }
   #top span { flex-basis: 100%; }
   #menu a { padding: 12px 9px; }
   h1 { font-size: 19px; }
-  table.small { display: block; overflow-x: auto; white-space: nowrap; }
 }
 .note2 { color: var(--sub); font-size: 13px; margin: 10px 0 0; }
