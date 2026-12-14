@@ -142,7 +142,7 @@ ${body}
 }
 
 const notes = (w) => `<ul class="note">
-<li>점수는 100점 만점입니다. 검색 관심도 70점과 최근 추세 30점을 더합니다. <a href="${BASE}/about/">자세히 보기</a></li>
+<li>점수는 100점 만점입니다. 검색 관심도와 최근 추세를 함께 봅니다. <a href="${BASE}/about/">자세히 보기</a></li>
 <li>검색 관심도는 구글에서 업체 이름을 찾은 정도입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
 <li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다. 업체 이름을 누르면 12주 기록이 나옵니다.</li>
 <li>${w.first ? '첫 집계라서 변동은 다음 주부터 표시됩니다.' : '변동은 바로 앞 주 순위와 견준 값입니다.'}</li>
@@ -201,8 +201,8 @@ for (const r of latest.rows) {
     body: `<h1>${icon(r.id, 36)}${esc(r.name)}</h1>
 <p class="stamp">${latest.label} 기준 · ${latest.rows.length}곳 중 ${r.rank}위</p>
 <table>
-<tr><th>순위</th><th>점수</th><th>검색 관심도 (70점)</th><th>최근 추세 (30점)</th></tr>
-<tr><td>${r.rank}위 ${moveCell(r.move)}</td><td>${r.total.toFixed(1)}</td><td>${r.levelPts.toFixed(1)}점<br><span class="dim">관심도 ${r.index == null ? '-' : r.index.toFixed(1)}</span></td><td>${r.trendPts.toFixed(1)}점<br><span class="dim">4주 전 대비 ${trendWord}</span></td></tr>
+<tr><th>순위</th><th>점수</th><th>검색 관심도</th><th>4주 전 대비</th></tr>
+<tr><td>${r.rank}위 ${moveCell(r.move)}</td><td>${r.total.toFixed(1)}</td><td>${r.index == null ? '-' : r.index.toFixed(1)}</td><td>${trendWord}</td></tr>
 </table>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 가기</a>
 ${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
@@ -243,14 +243,14 @@ await emit('/about/', page({
 <li>구글 트렌드에 공개된 검색 관심도입니다. 지역은 대한민국, 기간은 최근 3개월입니다.</li>
 <li>검색어는 업체 이름 하나뿐입니다. 매주 월요일 아침에 자동으로 다시 받아 옵니다.</li>
 <li>구글 검색만 반영합니다. 네이버나 다음에서 찾은 횟수는 들어 있지 않습니다.</li>
-<li>받아 온 값은 그대로 공개합니다. 업체별 쪽에는 구글 트렌드 원본으로 가는 링크가 있어서 누구나 같은 값을 확인할 수 있습니다.</li>
+<li>업체별 쪽에는 구글 트렌드 원본으로 가는 링크가 있어서 누구나 같은 값을 확인할 수 있습니다.</li>
 </ul>
-<a class="go" href="${BASE}/data/${latest.week}.json" download>이번 주 원자료 내려받기 (JSON)</a>
-<h2>점수 (100점 만점)</h2>
-<div class="rule"><div class="head"><b>검색 관심도</b><span class="pt">70점</span></div>
-<p>최근 4주 동안 업체 이름을 찾은 정도입니다. 가장 많이 찾은 곳을 100으로 두고 견줍니다. 큰 곳만 유리하지 않도록 제곱근으로 줄여서 반영합니다.</p></div>
-<div class="rule"><div class="head"><b>최근 추세</b><span class="pt">30점</span></div>
-<p>최근 4주를 그 앞 4주와 견줍니다. 같으면 15점, 50% 넘게 늘면 30점, 절반 아래로 줄면 0점입니다. 찾는 사람이 너무 적어 추세를 재기 어려운 곳은 15점으로 두고 "자료 적음"으로 적습니다.</p></div>
+<h2>무엇을 보나</h2>
+<div class="rule"><div class="head"><b>검색 관심도</b></div>
+<p>최근 4주 동안 업체 이름을 얼마나 찾았는지 봅니다. 가장 많이 찾은 곳을 100으로 두고 견줍니다.</p></div>
+<div class="rule"><div class="head"><b>최근 추세</b></div>
+<p>최근 4주를 그 앞 4주와 견줘 찾는 사람이 늘고 있는지 줄고 있는지 봅니다. 찾는 사람이 너무 적어 추세를 재기 어려운 곳은 "자료 적음"으로 적습니다.</p></div>
+<p class="note2">두 가지를 합쳐 100점 만점으로 점수를 냅니다. 검색 관심도를 더 크게 반영합니다.</p>
 <h2>알아 둘 점</h2>
 <ul class="plain">
 <li>많이 찾는다고 꼭 좋은 곳은 아닙니다. 이 순위는 요즘 사람들이 어디를 많이 찾는지를 보여 줍니다.</li>
@@ -268,7 +268,6 @@ await writeFile(new URL('404.html', out), page({
   body: `<h1>없는 페이지입니다</h1><p><a href="${BASE}/">이번 주 순위로 가기</a></p>`,
 }).replace('content="index, follow"', 'content="noindex"'));
 
-await cp(new URL('data/weeks/', root), new URL('data/', out), { recursive: true });
 await cp(new URL('src/icon/', root), new URL('icon/', out), { recursive: true }).catch(() => {});
 for (const f of ['style.css', 'favicon.svg', 'og.png']) {
   await copyFile(new URL('src/' + f, root), new URL(f, out)).catch(() => {});

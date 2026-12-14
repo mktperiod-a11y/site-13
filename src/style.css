@@ -91,3 +91,4 @@ table.small th, table.small td { padding: 4px; }
   h1 { font-size: 19px; }
   table.small { display: block; overflow-x: auto; white-space: nowrap; }
 }
+.note2 { color: var(--sub); font-size: 13px; margin: 10px 0 0; }
