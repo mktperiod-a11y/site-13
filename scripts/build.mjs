@@ -78,11 +78,11 @@ function highlights(w) {
   const up = moving.slice().sort((a, b) => b.change - a.change)[0];
   const down = moving.slice().sort((a, b) => a.change - b.change)[0];
   const most = w.rows.slice().sort((a, b) => (b.index || 0) - (a.index || 0))[0];
-  const link = (r) => `<a href="${BASE}/w/${r.id}/">${esc(r.name)}</a>`;
-  const lines = [`가장 많이 찾은 곳: ${link(most)}`];
-  if (up && up.change > 0) lines.push(`가장 많이 늘어난 곳: ${link(up)} <span class="up">+${up.change}%</span>`);
-  if (down && down.change < 0) lines.push(`가장 많이 줄어든 곳: ${link(down)} <span class="down">${down.change}%</span>`);
-  return `<div class="box"><b>이번 주 한눈에</b><ul class="plain">${lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+  const row = (label, r) => `<div><span class="k">${label}</span><a href="${BASE}/w/${r.id}/">${esc(r.name)}</a></div>`;
+  const lines = [row('가장 많이 찾은 곳', most)];
+  if (up && up.change > 0) lines.push(row('가장 많이 늘어난 곳', up));
+  if (down && down.change < 0) lines.push(row('가장 많이 줄어든 곳', down));
+  return `<div class="kv"><b class="t">이번 주 한눈에</b>${lines.join('')}</div>`;
 }
 
 // 업체 쪽에 넣는 12주 막대 그림

@@ -42,8 +42,12 @@ tr.top .rk { background: var(--navy); color: #fff; }
 .new { color: #1b7f3b; font-size: 12px; }
 .dim { color: #98a1b3; }
 
-.box { background: var(--tint); border-left: 3px solid var(--navy); padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
-.box b { font-size: 13px; color: #3d4a33; }
+.kv { margin: 0 0 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.kv .t { display: block; font-size: 13px; color: #3d4a33; background: var(--tint); padding: 8px 14px; }
+.kv div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.kv .k { color: var(--sub); }
+.kv a, .kv a:visited { color: var(--ink); font-weight: bold; text-decoration: none; }
+.kv a:hover { color: var(--link); text-decoration: underline; }
 ul.plain { list-style: none; padding: 0; margin: 4px 0; }
 ul.plain li { position: relative; padding: 3px 0 3px 16px; }
 ul.plain li:before { content: ""; position: absolute; left: 3px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: #9cc56a; }
