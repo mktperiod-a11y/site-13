@@ -142,7 +142,7 @@ function page({ path, title, desc, body, extra }) {
 <div id="menu">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : to === '/week/' ? /^\/(week|month|year)\//.test(path) : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</div>
 ${body}
 <div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
-<p>자료: 구글 트렌드·네이버 데이터랩 검색 추이, Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
+<p>자료: 구글 트렌드·네이버 데이터랩 검색 추이, Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
 </div>
 </body>
 </html>
@@ -160,6 +160,7 @@ const notes = (w) => `<ul class="note">
 const out = new URL('_site/', root);
 await rm(out, { recursive: true, force: true });
 const pages = [];
+const TERMS_DATE = '2026-12-14';   // 이용약관 시행일. 약관을 고치면 함께 바꾼다.
 async function emit(path, html) {
   const dir = new URL('.' + path, out);
   await mkdir(dir, { recursive: true });
@@ -181,6 +182,13 @@ await emit('/', page({
 ${highlights(latest)}
 ${table(latest)}
 ${notes(latest)}
+<h2>이 순위의 원칙</h2>
+<div class="kv"><b class="t">누구나 확인할 수 있게 <a href="${BASE}/about/">순위 매기는 법</a></b>
+<div><span class="k">자료</span><span>구글 트렌드 · 네이버 데이터랩 · Tranco, 공개 자료 세 곳</span></div>
+<div><span class="k">집계</span><span>매주 월요일 자동으로, 손으로 고치지 않음</span></div>
+<div><span class="k">대가</span><span>돈을 받고 순위를 바꾸지 않음</span></div>
+<div><span class="k">기록</span><span>지난 ${weeks.length}주 순위를 지우지 않고 모두 공개</span></div>
+</div>
 <h2>지난 순위</h2>
 <div class="kv"><b class="t">최근 기록 <a href="${BASE}/week/">전체 보기</a></b>
 ${weeks.slice().reverse().slice(0, 5).map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.label}</a><span class="k">${w.rows.slice(0, 3).map((r) => `${r.rank}위 ${esc(r.name)}`).join(' · ')}</span></div>`).join('\n')}
@@ -220,6 +228,9 @@ for (const r of latest.rows) {
 <div><span class="k">접속 규모 (전 세계 사이트 순위)</span><span><b>${siteCell(r)}</b></span></div>
 </div>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 바로가기</a>
+<h2>원자료 직접 확인하기</h2>
+<p class="stamp">위 숫자는 아래 세 곳에서 "${esc(r.name)}"${v.domain ? ` 또는 ${esc(v.domain)}` : ''}(으)로 찾으면 누구나 같은 값을 볼 수 있습니다.</p>
+<p class="more"><a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드</a><a href="https://datalab.naver.com/keyword/trendSearch.naver" rel="nofollow noopener">네이버 데이터랩</a><a href="https://tranco-list.eu/" rel="nofollow noopener">Tranco</a></p>
 ${r.bars.length ? `<h2>최근 12주 구글 검색 흐름</h2>
 <p class="stamp">구글에서 가장 많이 찾은 업체의 최근 4주 평균을 100으로 둔 값입니다. 주별 값은 아래 표에 있습니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
 ${chart(r, latest.week)}
@@ -333,12 +344,65 @@ ${inner}
   }).join('\n')}${weeks.some((w) => w.backfilled) ? `\n<p class="note2">${weeks.filter((w) => w.backfilled).at(-1).label}까지는 구글 트렌드, 네이버 데이터랩, Tranco에 남아 있는 지난 자료로 한꺼번에 계산한 기록입니다. 그 뒤로는 매주 월요일에 받아 쌓습니다.</p>` : ''}`,
 }));
 
+await emit('/terms/', page({
+  path: '/terms/',
+  title: `이용약관 - ${site.name}`,
+  desc: `${site.name} 이용약관입니다. 제공하는 정보의 성격, 바깥 사이트 링크, 정정 요청, 책임의 한계를 적었습니다.`,
+  body: `<h1>이용약관</h1>
+<p class="stamp">시행일 ${dot(TERMS_DATE)}</p>
+<h2>1. 목적</h2>
+<p>이 약관은 ${esc(site.name)}(이하 "사이트")가 제공하는 웹하드 순위 정보를 이용할 때의 조건을 정합니다. 사이트를 이용하면 이 약관에 동의한 것으로 봅니다.</p>
+<h2>2. 제공하는 정보</h2>
+<ul class="plain">
+<li>사이트는 공개된 자료를 모아 웹하드 업체의 순위와 점수를 매주 정리해 보여 줍니다. 계산 방법은 <a href="${BASE}/about/">순위 매기는 법</a>에 적혀 있습니다.</li>
+<li>순위와 점수는 참고용 정보입니다. 특정 업체의 이용을 권하거나 품질, 안전, 적법성을 보증하는 것이 아닙니다.</li>
+<li>자료를 내는 곳의 사정으로 값이 늦거나 빠지거나 틀릴 수 있습니다. 사이트는 정보의 정확성과 완전성을 보증하지 않습니다.</li>
+</ul>
+<h2>3. 순위를 매기는 원칙</h2>
+<ul class="plain">
+<li>모든 업체에 같은 기준을 씁니다.</li>
+<li>돈이나 대가를 받고 순위를 바꾸지 않습니다.</li>
+<li>업체가 가진 자료의 양이나 내용은 평가하지 않습니다.</li>
+</ul>
+<h2>4. 바깥 사이트 링크</h2>
+<ul class="plain">
+<li>사이트에는 각 업체 홈페이지와 자료 출처로 가는 링크가 있습니다. 링크로 이동한 사이트는 사이트가 운영하지 않으며, 그곳의 내용과 서비스, 결제, 개인정보 처리에 책임지지 않습니다.</li>
+<li>각 업체를 이용할 때는 그 업체의 약관과 관련 법령을 따라야 합니다. 저작권을 침해하는 자료의 올리기와 내려받기는 법으로 금지되어 있습니다.</li>
+</ul>
+<h2>5. 이름과 표지</h2>
+<p>사이트에 나오는 업체 이름과 아이콘은 각 권리자의 것이며, 어느 업체인지 알리려는 목적으로만 씁니다. 사이트는 이들 업체와 제휴하거나 보증받은 관계가 아닙니다.</p>
+<h2>6. 사이트 내용의 이용</h2>
+<ul class="plain">
+<li>사이트의 순위표와 글은 출처(${esc(site.name)})를 밝히면 인용할 수 있습니다.</li>
+<li>내용을 바꾸어 사이트가 말한 것처럼 퍼뜨리거나, 사이트 운영을 방해할 만큼 자동으로 대량 수집하는 일은 삼가 주세요.</li>
+</ul>
+<h2>7. 정정과 삭제 요청</h2>
+<p>틀린 내용이 있거나 업체 정보의 정정, 삭제를 원하면 ${site.contact ? `${esc(site.contact)} 로 ` : ''}알려 주세요. 확인한 뒤 다음 집계에 반영합니다.</p>
+<h2>8. 개인정보</h2>
+<p>사이트는 회원가입이 없고 이용자의 개인정보를 따로 받지 않습니다. 다만 사이트를 올려 둔 호스팅 업체가 접속 기록을 남길 수 있습니다.</p>
+<h2>9. 책임의 한계</h2>
+<p>사이트는 무료로 제공하는 참고 정보이며, 법이 허용하는 범위에서 이용자가 사이트의 정보를 믿고 한 선택이나 바깥 사이트 이용으로 생긴 손해에 책임지지 않습니다.</p>
+<h2>10. 약관의 변경</h2>
+<p>약관을 바꾸면 이 쪽에 새 시행일과 함께 올립니다. 바뀐 뒤에도 사이트를 이용하면 바뀐 약관에 동의한 것으로 봅니다.</p>`,
+}));
+
 await emit('/about/', page({
   path: '/about/',
   title: `순위 매기는 법 - ${site.name}`,
   desc: `${site.name}의 웹하드 순위가 어떤 자료로 어떻게 계산되는지 적었습니다.`,
   body: `<h1>순위 매기는 법</h1>
 <p class="stamp">누구나 직접 확인할 수 있는 숫자만 씁니다. 자료는 세 곳에서 가져옵니다.</p>
+<h2>지키는 원칙</h2>
+<div class="rule"><div class="head"><b>공개된 자료만 씁니다</b></div>
+<p>구글 트렌드, 네이버 데이터랩, Tranco 세 곳 모두 가입 없이 누구나 볼 수 있는 자료입니다. 우리만 아는 숫자나 업체가 건넨 숫자는 쓰지 않습니다.</p></div>
+<div class="rule"><div class="head"><b>누구나 다시 확인할 수 있습니다</b></div>
+<p>업체별 쪽마다 원자료로 가는 링크가 있습니다. 같은 이름으로 찾으면 같은 값이 나옵니다.</p></div>
+<div class="rule"><div class="head"><b>손으로 고치지 않습니다</b></div>
+<p>매주 월요일 아침에 프로그램이 자료를 받아 같은 방법으로 계산합니다. 특정 업체의 순위를 사람이 올리거나 내리지 않습니다.</p></div>
+<div class="rule"><div class="head"><b>돈을 받지 않습니다</b></div>
+<p>돈이나 대가를 받고 순위를 바꾸지 않습니다. 모든 업체에 같은 기준을 씁니다.</p></div>
+<div class="rule"><div class="head"><b>지난 기록을 지우지 않습니다</b></div>
+<p>지금까지의 ${weeks.length}주 순위를 주차별, 달별, 해별로 모두 볼 수 있습니다. 계산 방법을 바꾸면 이 쪽에 적습니다.</p></div>
 <h2>어디서 가져오나</h2>
 <ul class="plain">
 <li>구글 트렌드에 공개된 검색 관심도입니다. 지역은 대한민국, 기간은 최근 3개월입니다.</li>
