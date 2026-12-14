@@ -398,21 +398,14 @@ await emit('/about/', page({
 <div><span class="k">갱신</span><span>매주 월요일 아침</span></div>
 <div><span class="k">점수</span><span>70~100점</span></div>
 </div>
-<h2>사용하는 자료</h2>
-<div class="rule"><div class="head"><b>구글 트렌드</b><span class="pt">검색</span></div>
-<p>구글에서 업체 이름을 검색한 정도입니다. 대한민국, 최근 3개월 기준입니다.</p></div>
-<div class="rule"><div class="head"><b>네이버 데이터랩</b><span class="pt">검색</span></div>
-<p>네이버에서 업체 이름을 검색한 정도입니다. 구글과 같은 이름, 같은 기간으로 봅니다.</p></div>
-<div class="rule"><div class="head"><b>Tranco</b><span class="pt">접속</span></div>
-<p>전 세계 사이트 100만 곳을 접속이 많은 순으로 정리한 목록입니다. 대학 연구진이 여러 기관의 자료를 합쳐 만듭니다. 업체 대표 주소로 찾고, 최근 30일 기준입니다.</p></div>
-<p class="note2">세 곳 모두 가입 없이 누구나 볼 수 있습니다. 업체 페이지마다 원자료로 가는 링크가 있습니다.</p>
+<p class="note2">자료는 모두 가입 없이 볼 수 있는 공개 자료입니다. 업체 페이지마다 원자료 링크가 있습니다.</p>
 <h2>점수에 반영하는 항목</h2>
 <div class="rule"><div class="head"><b>검색 관심도</b></div>
 <p>최근 4주 동안 구글과 네이버에서 업체 이름을 얼마나 검색했는지 봅니다. 가장 많이 검색된 곳이 100입니다.</p></div>
 <div class="rule"><div class="head"><b>최근 추세</b></div>
 <p>최근 4주와 그 전 4주를 비교해 검색이 늘었는지 줄었는지 봅니다. 검색량이 너무 적으면 "자료 적음"으로 표시합니다.</p></div>
 <div class="rule"><div class="head"><b>접속 규모</b></div>
-<p>Tranco 목록에서 업체 주소의 순위를 봅니다. 순위가 높을수록 방문이 많다는 뜻입니다. 목록에 없으면 "100만 위 밖"으로 표시합니다.</p></div>
+<p>전 세계 사이트 접속 순위인 Tranco 목록에서 업체 주소의 순위를 봅니다. 순위가 높을수록 방문이 많다는 뜻입니다. 목록에 없으면 "100만 위 밖"으로 표시합니다.</p></div>
 <p class="note2">세 항목을 합쳐 70~100점으로 환산합니다. 검색 관심도의 비중이 가장 큽니다.</p>
 <h2>원칙</h2>
 <ul class="plain">
