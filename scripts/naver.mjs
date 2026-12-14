@@ -46,38 +46,46 @@ async function series(names, start, end) {
   });
 }
 
+const all = process.argv.includes('--all');   // 기록이 있는 모든 주를 한 번에 채운다
 const files = (await readdir(new URL('data/weeks/', root))).filter((f) => f.endsWith('.json')).sort();
-const url = new URL('data/weeks/' + files.at(-1), root);
-const w = JSON.parse(await readFile(url, 'utf8'));
-const monday = Date.parse(w.week);
-const start = ymd(monday - 84 * DAY), end = ymd(monday - DAY);
+const targets = [];
+for (const f of all ? files : files.slice(-1)) {
+  const url = new URL('data/weeks/' + f, root);
+  targets.push({ url, w: JSON.parse(await readFile(url, 'utf8')) });
+}
+const first = Date.parse(targets[0].w.week), lastMon = Date.parse(targets.at(-1).w.week);
+const start = ymd(first - 84 * DAY), end = ymd(lastMon - DAY);
+const startMs = first - 84 * DAY;
 const anchor = vendors[0];
 const others = vendors.filter((v) => v.id !== anchor.id);
-const found = new Map();
-let anchorDone = false;
+const days = new Map();        // 업체 → 날짜별 값(묶음 안 눈금)
+const anchorOf = new Map();    // 업체 → 같은 묶음에서 받은 기준 업체의 날짜별 값
 
 for (let i = 0; i < others.length; i += 4) {
   const pack = others.slice(i, i + 4);
   let got = null;
-  for (let k = 0; k < 2 && !got; k++) {
+  for (let k = 0; k < 3 && !got; k++) {
     try { got = await series([anchor.name, ...pack.map((v) => v.name)], start, end); }
-    catch (e) { console.error('네이버:', pack.map((v) => v.name).join(','), e.message); await pause(5000); }
+    catch (e) { console.error('네이버:', pack.map((v) => v.name).join(','), e.message); await pause(6000 * (k + 1)); }
   }
   if (!got || mean(got[0]) === 0) continue;
-  const unit = 100 / mean(got[0]);
-  const put = (id, days) => found.set(id, {
-    recent: Math.round(mean(days.slice(-28)) * unit * 10) / 10,
-    before: Math.round(mean(days.slice(-56, -28)) * unit * 10) / 10,
-  });
-  if (!anchorDone) { put(anchor.id, got[0]); anchorDone = true; }
-  pack.forEach((v, k) => put(v.id, got[k + 1]));
+  if (!days.has(anchor.id)) { days.set(anchor.id, got[0]); anchorOf.set(anchor.id, got[0]); }
+  pack.forEach((v, k) => { days.set(v.id, got[k + 1]); anchorOf.set(v.id, got[0]); });
   await pause(3000);
 }
+console.log(`네이버 ${start}~${end}: 받음 ${days.size} / ${vendors.length}`);
+if (days.size !== vendors.length) { console.log('전부 받지 못해 기록을 고치지 않습니다.'); process.exit(0); }   // 일부만 있으면 업체끼리 견줄 수 없다
 
-for (const v of vendors) console.log(v.name, found.has(v.id) ? JSON.stringify(found.get(v.id)) : '못 받음');
-console.log(`네이버 ${start}~${end}: 받음 ${found.size} / ${vendors.length}`);
-if (!dry && found.size === vendors.length) {      // 전부 받았을 때만 적는다. 일부만 있으면 업체끼리 견줄 수 없다.
-  for (const e of w.entries) e.naver = found.get(e.id);
-  await writeFile(url, JSON.stringify(w, null, 1) + '\n');
-  console.log('기록에 적음:', w.week);
+const r1 = (x) => Math.round(x * 10) / 10;
+for (const { url, w } of targets) {
+  const to = Math.round((Date.parse(w.week) - startMs) / DAY);   // 이 주 월요일 전날까지
+  const cut = (a) => a.slice(to - 84, to);
+  for (const e of w.entries) {
+    const unit = 100 / (mean(cut(anchorOf.get(e.id))) || 1);     // 기준 업체의 84일 평균을 100으로
+    const d = cut(days.get(e.id));
+    e.naver = { recent: r1(mean(d.slice(-28)) * unit), before: r1(mean(d.slice(-56, -28)) * unit) };
+  }
+  if (!all || w === targets.at(-1).w) console.log(w.week, w.entries.map((e) => `${e.name} ${e.naver.recent}`).join(', '));
+  if (!dry) await writeFile(url, JSON.stringify(w, null, 1) + '\n');
 }
+console.log(dry ? '시험이라 적지 않음' : `기록에 적음: ${targets.length}주`);
