@@ -42,8 +42,16 @@ tr.top .rk { background: var(--navy); color: #fff; }
 .new { color: #1b7f3b; font-size: 12px; }
 .dim { color: #98a1b3; }
 
-.box { background: var(--tint); border-left: 3px solid var(--navy); padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
-.box b { font-size: 13px; color: #3d4a33; }
+.lead { margin: 0 0 10px; color: #3a4354; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; font-size: 13px; color: var(--sub); }
+.chips span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; white-space: nowrap; }
+.chips b { color: var(--ink); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 20px; }
+.tile, .tile:visited { display: block; padding: 12px 14px; border: 1px solid #d7e6c3; border-radius: 6px; background: var(--tint); color: var(--ink); text-decoration: none; }
+.tile:hover { border-color: var(--navy); }
+.tile .lab { display: block; font-size: 12px; font-weight: bold; color: var(--navy); margin-bottom: 8px; }
+.tile .who { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: bold; letter-spacing: -0.3px; }
+.tile .val { display: block; margin-top: 6px; font-size: 13px; color: var(--sub); }
 ul.plain { padding-left: 18px; margin: 4px 0; }
 .note { color: var(--sub); font-size: 13px; margin: 10px 0 0; padding-left: 18px; }
 .go { display: inline-block; margin: 14px 0 0; padding: 9px 14px; border: 1px solid var(--navy); border-radius: 4px; color: var(--navy); text-decoration: none; font-weight: bold; }
@@ -69,6 +77,10 @@ table.small th, table.small td { padding: 4px; }
 @media (max-width: 520px) {
   body { padding: 0 10px; }
   .wide, .mid { display: none; }
+  .tiles { grid-template-columns: 1fr; gap: 6px; }
+  .tile { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 10px 12px; }
+  .tile .lab { grid-column: 1 / -1; margin-bottom: 4px; }
+  .tile .val { margin: 0; text-align: right; }
   .out { padding: 9px 5px; font-size: 12px; }
   td.num { white-space: nowrap; }
   td.num .dim { font-size: 12px; letter-spacing: -0.5px; }

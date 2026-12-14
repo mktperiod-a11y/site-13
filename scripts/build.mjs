@@ -72,17 +72,18 @@ ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
 
-// 이번 주에 눈에 띄는 곳 세 줄
+// 이번 주에 눈에 띄는 곳 세 칸
 function highlights(w) {
   const moving = w.rows.filter((r) => !r.few && r.change != null);
   const up = moving.slice().sort((a, b) => b.change - a.change)[0];
   const down = moving.slice().sort((a, b) => a.change - b.change)[0];
   const most = w.rows.slice().sort((a, b) => (b.index || 0) - (a.index || 0))[0];
-  const link = (r) => `<a href="${BASE}/w/${r.id}/">${esc(r.name)}</a>`;
-  const lines = [`가장 많이 찾은 곳: ${link(most)}`];
-  if (up && up.change > 0) lines.push(`가장 많이 늘어난 곳: ${link(up)} <span class="up">+${up.change}%</span>`);
-  if (down && down.change < 0) lines.push(`가장 많이 줄어든 곳: ${link(down)} <span class="down">${down.change}%</span>`);
-  return `<div class="box"><b>이번 주 한눈에</b><ul class="plain">${lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
+  const tile = (label, r, value) => `<a class="tile" href="${BASE}/w/${r.id}/"><span class="lab">${label}</span>` +
+    `<span class="who">${icon(r.id, 28)}${esc(r.name)}</span><span class="val">${value}</span></a>`;
+  const tiles = [tile('가장 많이 찾은 곳', most, `${most.rank}위 · 관심도 ${most.index.toFixed(1)}`)];
+  if (up && up.change > 0) tiles.push(tile('가장 많이 늘어난 곳', up, `${up.rank}위 · <span class="up">4주 전보다 +${up.change}%</span>`));
+  if (down && down.change < 0) tiles.push(tile('가장 많이 줄어든 곳', down, `${down.rank}위 · <span class="down">4주 전보다 ${down.change}%</span>`));
+  return `<div class="tiles">${tiles.join('')}</div>`;
 }
 
 // 업체 쪽에 넣는 12주 막대 그림
@@ -168,7 +169,8 @@ await emit('/', page({
     itemListElement: latest.rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.name, url: `${SITE}/w/${r.id}/` })),
   })}</script>`,
   body: `<h1>${latest.label} 웹하드 순위</h1>
-<p class="stamp">집계일 ${dot(latest.week)} (월) · 다음 갱신 ${dot(addDays(latest.week, 7))} (월)</p>
+<p class="lead">구글에서 업체 이름을 얼마나 찾는지로 매긴 웹하드 ${latest.rows.length}곳의 순위입니다.</p>
+<p class="chips"><span>집계일 <b>${dot(latest.week)} (월)</b></span><span>다음 갱신 <b>${dot(addDays(latest.week, 7))} (월)</b></span><span>자료 <b>구글 트렌드</b></span></p>
 ${highlights(latest)}
 ${table(latest)}
 ${notes(latest)}
@@ -206,7 +208,7 @@ for (const r of latest.rows) {
 </table>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 가기</a>
 ${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
-<p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 막대에 마우스를 올리면 값이 나옵니다.</p>
+<p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 막대에 마우스를 올리면 값이 나옵니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
 ${chart(r, latest.week)}
 <table class="small">
 <tr><th>주(끝나는 날)</th>${r.bars.map((_, i) => `<td>${dot(addDays(latest.week, -7 * (11 - i) - 1)).slice(5)}</td>`).join('')}</tr>
@@ -243,6 +245,8 @@ await emit('/about/', page({
 <li>구글 트렌드에 공개된 검색 관심도입니다. 지역은 대한민국, 기간은 최근 3개월입니다.</li>
 <li>검색어는 업체 이름 하나뿐입니다. 매주 월요일 아침에 자동으로 다시 받아 옵니다.</li>
 <li>구글 검색만 반영합니다. 네이버나 다음에서 찾은 횟수는 들어 있지 않습니다.</li>
+<li>받아 온 값은 그대로 공개합니다. <a href="${BASE}/data/${latest.week}.json">이번 주 원자료 내려받기</a></li>
+<li>업체별 쪽에는 구글 트렌드 원본으로 가는 링크가 있어서 누구나 같은 값을 확인할 수 있습니다.</li>
 </ul>
 <h2>점수 (100점 만점)</h2>
 <table>
@@ -267,6 +271,7 @@ await writeFile(new URL('404.html', out), page({
   body: `<h1>없는 페이지입니다</h1><p><a href="${BASE}/">이번 주 순위로 가기</a></p>`,
 }).replace('content="index, follow"', 'content="noindex"'));
 
+await cp(new URL('data/weeks/', root), new URL('data/', out), { recursive: true });
 await cp(new URL('src/icon/', root), new URL('icon/', out), { recursive: true }).catch(() => {});
 for (const f of ['style.css', 'favicon.svg', 'og.png']) {
   await copyFile(new URL('src/' + f, root), new URL(f, out)).catch(() => {});
