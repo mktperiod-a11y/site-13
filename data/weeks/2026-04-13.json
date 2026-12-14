@@ -25,7 +25,11 @@
     100.2,
     82.7
    ],
-   "site": 9615
+   "site": 9615,
+   "naver": {
+    "recent": 98.9,
+    "before": 101.7
+   }
   },
   {
    "id": "kdisk",
@@ -47,7 +51,11 @@
     14,
     14.5
    ],
-   "site": 69193
+   "site": 69193,
+   "naver": {
+    "recent": 33.9,
+    "before": 34
+   }
   },
   {
    "id": "filebogo",
@@ -69,7 +77,11 @@
     6.2,
     3.4
    ],
-   "site": 88686
+   "site": 88686,
+   "naver": {
+    "recent": 5.5,
+    "before": 5.7
+   }
   },
   {
    "id": "yesfile",
@@ -91,7 +103,11 @@
     48.2,
     46
    ],
-   "site": 81401
+   "site": 81401,
+   "naver": {
+    "recent": 98,
+    "before": 100.6
+   }
   },
   {
    "id": "wedisk",
@@ -113,7 +129,11 @@
     25.8,
     22.1
    ],
-   "site": 83429
+   "site": 83429,
+   "naver": {
+    "recent": 33,
+    "before": 31.2
+   }
   },
   {
    "id": "filenori",
@@ -135,7 +155,11 @@
     15.8,
     18.5
    ],
-   "site": 87633
+   "site": 87633,
+   "naver": {
+    "recent": 36.8,
+    "before": 38.1
+   }
   },
   {
    "id": "filekuki",
@@ -157,7 +181,11 @@
     10.1,
     4.9
    ],
-   "site": 212925
+   "site": 212925,
+   "naver": {
+    "recent": 26.4,
+    "before": 26.7
+   }
   },
   {
    "id": "filesun",
@@ -179,7 +207,11 @@
     27.9,
     27.4
    ],
-   "site": 22892
+   "site": 22892,
+   "naver": {
+    "recent": 37.2,
+    "before": 37.9
+   }
   },
   {
    "id": "filejo",
@@ -201,7 +233,11 @@
     43.7,
     42.2
    ],
-   "site": 72716
+   "site": 72716,
+   "naver": {
+    "recent": 90.1,
+    "before": 90.4
+   }
   },
   {
    "id": "filemong",
@@ -223,7 +259,11 @@
     14.6,
     17.5
    ],
-   "site": 85721
+   "site": 85721,
+   "naver": {
+    "recent": 21.6,
+    "before": 22
+   }
   },
   {
    "id": "filemaru",
@@ -245,7 +285,11 @@
     1.2,
     2.7
    ],
-   "site": 198019
+   "site": 198019,
+   "naver": {
+    "recent": 13.2,
+    "before": 13.3
+   }
   },
   {
    "id": "ssadafile",
@@ -267,7 +311,11 @@
     10.4,
     5.4
    ],
-   "site": 88077
+   "site": 88077,
+   "naver": {
+    "recent": 9,
+    "before": 8.7
+   }
   },
   {
    "id": "filecity",
@@ -289,7 +337,11 @@
     9.4,
     6.9
    ],
-   "site": 476293
+   "site": 476293,
+   "naver": {
+    "recent": 26.2,
+    "before": 27.4
+   }
   },
   {
    "id": "todisk",
@@ -311,7 +363,11 @@
     8.9,
     6.2
    ],
-   "site": 85857
+   "site": 85857,
+   "naver": {
+    "recent": 19.7,
+    "before": 19.1
+   }
   },
   {
    "id": "filestar",
@@ -333,7 +389,11 @@
     4.9,
     4
    ],
-   "site": 705128
+   "site": 705128,
+   "naver": {
+    "recent": 4.7,
+    "before": 5.1
+   }
   },
   {
    "id": "geniefile",
@@ -355,7 +415,11 @@
     3.5,
     2.5
    ],
-   "site": 205912
+   "site": 205912,
+   "naver": {
+    "recent": 4.8,
+    "before": 5.4
+   }
   },
   {
    "id": "bigfile",
@@ -377,7 +441,11 @@
     19,
     15.1
    ],
-   "site": 82517
+   "site": 82517,
+   "naver": {
+    "recent": 41.4,
+    "before": 41.8
+   }
   }
  ],
  "siteList": "9WXQ2"
