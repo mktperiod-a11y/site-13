@@ -237,7 +237,7 @@ h2 .chip { float: right; font-size: 13px; font-weight: normal; color: var(--sub)
 .flow span { display: block; font-size: 11px; color: var(--sub); white-space: nowrap; letter-spacing: -0.5px; }
 .flow b { display: block; font-size: 16px; }
 .flow em { display: block; font-style: normal; font-size: 11px; color: var(--sub); }
-.flow a.hi { background: var(--tint); border-color: #cfe0b8; }
+.flow b { color: #98a1b3; }
 .flow a.hi b { color: var(--navy); }
 .src { margin: 22px 0 0; font-size: 13px; color: var(--sub); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .src a, .src a:visited { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; text-decoration: none; color: var(--ink); }
