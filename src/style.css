@@ -2,8 +2,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; padding: 0 14px; background: #fff; color: var(--ink); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif; -webkit-text-size-adjust: 100%; }
 #wrap { max-width: 800px; margin: 0 auto; }
-a { color: var(--link); }
-a:visited { color: #5a3f99; }
+a, a:visited { color: var(--ink); text-decoration-color: #b9c2d0; text-underline-offset: 3px; }
+a:hover { color: var(--navy); text-decoration-color: var(--navy); }
 
 #top { display: flex; align-items: center; gap: 10px; padding: 18px 0 14px; border-bottom: 2px solid var(--navy); }
 #top .mark { width: 30px; height: 30px; flex: none; }
@@ -25,7 +25,7 @@ th { background: var(--tint); color: #3d4a33; font-size: 13px; font-weight: bold
 tr:hover td { background: #fafbfd; }
 td.name { text-align: left; font-weight: bold; }
 td.name a { color: var(--ink); text-decoration: none; }
-td.name a:hover { color: var(--link); text-decoration: underline; }
+td.name a:hover { color: var(--navy); }
 td.num { text-align: right; }
 td.score { text-align: right; font-weight: bold; color: var(--navy); }
 td.name a { display: inline-flex; align-items: center; gap: 8px; }
@@ -47,7 +47,7 @@ tr.top .rk { background: var(--navy); color: #fff; }
 .kv div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 14px; }
 .kv .k { color: var(--sub); }
 .kv a, .kv a:visited { color: var(--ink); font-weight: bold; text-decoration: none; }
-.kv a:hover { color: var(--link); text-decoration: underline; }
+.kv a:hover { color: var(--navy); }
 ul.plain { list-style: none; padding: 0; margin: 4px 0; }
 ul.plain li { position: relative; padding: 3px 0 3px 16px; }
 ul.plain li:before { content: ""; position: absolute; left: 3px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: #9cc56a; }
@@ -107,8 +107,8 @@ summary::-webkit-details-marker { display: none; }
 summary:before { content: "▸"; color: var(--navy); }
 details[open] > summary:before { content: "▾"; }
 summary span { font-size: 13px; font-weight: normal; color: var(--sub); }
-summary a { margin-left: auto; font-size: 13px; font-weight: normal; }
-.kv .t a { float: right; font-weight: normal; color: var(--link); text-decoration: underline; }
+summary a { margin-left: auto; }
+.kv .t a { float: right; }
 .kv div > a:first-child { white-space: nowrap; }
 .kv div .k { text-align: right; }
 .jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
@@ -121,3 +121,8 @@ table.grid th a { color: inherit; }
 .more a, .more a:visited { border: 1px solid var(--line); border-radius: 999px; padding: 4px 13px; font-size: 13px; color: var(--ink); text-decoration: none; }
 .more a:hover { border-color: var(--navy); color: var(--navy); }
 @media (max-width: 520px) { .kv div { flex-wrap: wrap; } .kv div .k { font-size: 13px; } }
+/* 보조 링크: 밑줄 없는 회색 글자에 화살표 */
+.stamp a, .note a, .note2 a, #foot a, .kv .t a, summary a, .stamp a:visited, .note a:visited, .note2 a:visited, #foot a:visited, .kv .t a:visited, summary a:visited { color: var(--sub); font-size: 13px; font-weight: normal; text-decoration: none; white-space: nowrap; }
+.stamp a:after, .note a:after, .note2 a:after, #foot a:after, .kv .t a:after, summary a:after { content: " ›"; }
+.stamp a:hover, .note a:hover, .note2 a:hover, #foot a:hover, .kv .t a:hover, summary a:hover { color: var(--navy); }
+table.grid th a, table.grid th a:visited { text-decoration: none; }
