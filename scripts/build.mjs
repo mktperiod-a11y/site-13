@@ -210,36 +210,26 @@ for (const r of latest.rows) {
     path: `/w/${r.id}/`,
     title: `${r.name} 순위와 검색 관심도 - ${site.name}`,
     desc: `${r.name}는 ${latest.label} 웹하드 순위 ${latest.rows.length}곳 중 ${r.rank}위입니다. 점수 ${r.total.toFixed(1)}점, 검색 관심도 ${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}.`,
-    body: `<h1>${icon(r.id, 36)}${esc(r.name)}</h1>
-<p class="stamp">${latest.label} 기준 · 집계일 ${dot(latest.week)} (월)</p>
-<div class="kv"><b class="t">이번 주 기록</b>
-<div><span class="k">순위</span><span><b>${r.rank}위</b> <span class="dim">/ ${latest.rows.length}곳</span></span></div>
-<div><span class="k">지난주 대비</span><span>${r.move === null ? '<span class="dim">첫 집계</span>' : moveCell(r.move)}</span></div>
-<div><span class="k">점수</span><span><b class="sc">${r.total.toFixed(1)}</b></span></div>
-<div><span class="k">검색 관심도</span><span><b>${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}</b></span></div>${r.nIndex == null ? '' : `
-<div><span class="k">　구글에서</span><span>${r.gIndex == null ? '-' : r.gIndex.toFixed(1)}</span></div>
-<div><span class="k">　네이버에서</span><span>${r.nIndex.toFixed(1)}</span></div>`}
-<div><span class="k">4주 전 대비</span><span>${changeCell(r)}</span></div>
-<div><span class="k">접속 규모 (전 세계 사이트 순위)</span><span><b>${siteCell(r)}</b></span></div>
+    body: `<div class="hero">${icon(r.id, 56)}<div><h1>${esc(r.name)}</h1>
+<p class="stamp">${latest.label} · ${latest.rows.length}곳 중 ${r.rank}위</p></div>
+<a class="go" href="${esc(v.home)}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">홈페이지 바로가기</a></div>
+<div class="tiles">
+<div class="tile on"><span>순위</span><b>${r.rank}위</b><em>지난주 대비 ${r.move === null ? '첫 집계' : r.move === 0 ? '변동 없음' : moveCell(r.move)}</em></div>
+<div class="tile"><span>점수</span><b>${r.total.toFixed(1)}</b><em>70~100점</em></div>
+<div class="tile"><span>검색 관심도</span><b>${r.index == null ? '-' : r.index.toFixed(1)}</b><em>${r.nIndex == null ? '가장 많이 검색된 곳이 100' : `구글 ${r.gIndex == null ? '-' : r.gIndex.toFixed(1)} · 네이버 ${r.nIndex.toFixed(1)}`}</em></div>
+<div class="tile"><span>접속 규모</span><b>${siteCell(r)}</b><em>전 세계 사이트 순위</em></div>
 </div>
-<a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 바로가기</a>
-<h2>원자료 확인</h2>
-<p class="stamp">"${esc(r.name)}"${v.domain ? ` 또는 ${esc(v.domain)}` : ''}(으)로 찾으면 같은 값이 나옵니다.</p>
-<p class="more"><a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드</a><a href="https://datalab.naver.com/keyword/trendSearch.naver" rel="nofollow noopener">네이버 데이터랩</a><a href="https://tranco-list.eu/" rel="nofollow noopener">Tranco</a></p>
-${r.bars.length ? `<h2>최근 12주 구글 검색 흐름</h2>
-<p class="stamp">구글 검색 1위 업체의 최근 4주 평균이 100입니다.</p>
+${r.bars.length ? `<h2>검색 흐름 <small>최근 12주 · 구글</small><span class="chip">4주 전 대비 ${changeCell(r)}</span></h2>
 ${chart(r, latest.week)}
+<details class="fold"><summary>주별 값 보기</summary>
 <div class="scroll"><table class="small">
 <caption class="vh">${esc(r.name)} 주별 검색 관심도</caption>
 <tr><th scope="row">주(끝나는 날)</th>${r.bars.map((_, i) => `<td>${dot(addDays(latest.week, -7 * (11 - i) - 1)).slice(5)}</td>`).join('')}</tr>
 <tr><th scope="row">관심도</th>${r.bars.map((b) => `<td>${b.toFixed(1)}</td>`).join('')}</tr>
-</table></div>` : ''}
-<h2>순위 기록</h2>
-<table class="log">
-<caption class="vh">${esc(r.name)} 주차별 순위 기록</caption>
-<tr><th scope="col">주차</th><th scope="col">순위</th><th scope="col">점수</th><th scope="col">검색 관심도</th></tr>
-${past.map(({ w, row }) => `<tr><td><a href="${BASE}/week/${w.week}/">${w.label}</a></td><td>${row.rank}위</td><td>${row.total.toFixed(1)}</td><td>${row.index == null ? '-' : row.index.toFixed(1)}</td></tr>`).join('\n')}
-</table>`,
+</table></div></details>` : ''}
+<h2>순위 흐름 <small>최근 ${past.length}주</small></h2>
+<div class="flow">${past.slice().reverse().map(({ w, row }) => `<a href="${BASE}/week/${w.week}/"${row.rank <= 3 ? ' class="hi"' : ''} aria-label="${w.label} ${row.rank}위, ${row.total.toFixed(1)}점"><span>${w.month}월 ${w.nth}주</span><b>${row.rank}위</b><em>${row.total.toFixed(1)}</em></a>`).join('')}</div>
+<p class="src">원자료 확인 <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드</a><a href="https://datalab.naver.com/keyword/trendSearch.naver" rel="nofollow noopener">네이버 데이터랩</a><a href="https://tranco-list.eu/" rel="nofollow noopener">Tranco</a></p>`,
   }));
 }
 
