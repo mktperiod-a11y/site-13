@@ -57,9 +57,9 @@ function spark(r) {
 }
 
 function table(w) {
-  const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td>${r.rank}</td><td>${moveCell(r.move)}</td>` +
+  const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td><span class="rk">${r.rank}</span></td><td>${moveCell(r.move)}</td>` +
     `<td class="name"><a href="${BASE}/w/${r.id}/">${esc(r.name)}</a></td>` +
-    `<td class="num">${r.total.toFixed(1)}</td><td class="num">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
+    `<td class="score">${r.total.toFixed(1)}</td><td class="num">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
     `<td class="num">${changeCell(r)}</td><td class="wide">${spark(r)}</td></tr>`).join('\n');
   return `<table>
 <tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th>검색 관심도</th><th>4주 전 대비</th><th class="wide">12주 흐름</th></tr>
@@ -125,10 +125,11 @@ function page({ path, title, desc, body, extra }) {
 </head>
 <body>
 <div id="wrap">
-<div id="top"><b><a href="${BASE}/">${esc(site.name)}</a></b><span>${esc(site.slogan)}</span></div>
-<div id="menu"><a href="${BASE}/">이번 주 순위</a><a href="${BASE}/week/">지난 순위</a><a href="${BASE}/about/">순위 매기는 법</a></div>
+<div id="top"><img class="mark" src="${BASE}/favicon.svg" alt="" width="30" height="30"><b><a href="${BASE}/">${esc(site.name)}</a></b><span>${esc(site.slogan)}</span></div>
+<div id="menu">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</div>
 ${body}
-<div id="foot">${esc(site.name)} · 순위는 구글 트렌드에 공개된 검색 관심도로 계산합니다. 자료의 양이나 내용은 평가하지 않습니다.${site.operator ? `<br>운영: ${esc(site.operator)}` : ''}${site.contact ? `<br>정정·삭제 요청: ${esc(site.contact)}` : ''}</div>
+<div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
+<p>자료: 구글 트렌드 공개 검색 관심도 (대한민국). 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
 </div>
 </body>
 </html>
@@ -198,7 +199,7 @@ for (const r of latest.rows) {
 <tr><th>순위</th><th>점수</th><th>검색 관심도 (70점)</th><th>최근 추세 (30점)</th></tr>
 <tr><td>${r.rank}위 ${moveCell(r.move)}</td><td>${r.total.toFixed(1)}</td><td>${r.levelPts.toFixed(1)}점<br><span class="dim">관심도 ${r.index == null ? '-' : r.index.toFixed(1)}</span></td><td>${r.trendPts.toFixed(1)}점<br><span class="dim">4주 전 대비 ${trendWord}</span></td></tr>
 </table>
-<p><a href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 가기</a></p>
+<a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 가기</a>
 ${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
 <p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 막대에 마우스를 올리면 값이 나옵니다.</p>
 ${chart(r, latest.week)}
