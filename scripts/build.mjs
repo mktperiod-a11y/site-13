@@ -142,7 +142,8 @@ function page({ path, title, desc, body, extra }) {
 <div id="menu">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : to === '/week/' ? /^\/(week|month|year)\//.test(path) : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</div>
 ${body}
 <div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
-<p>자료: 구글 트렌드·네이버 데이터랩 검색 추이, Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
+<p>자료: 구글 트렌드·네이버 데이터랩 검색 추이, Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다.</p>
+<p><a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
 </div>
 </body>
 </html>
