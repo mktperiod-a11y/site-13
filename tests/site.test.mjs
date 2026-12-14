@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
-import { blendedRating, freshness, rank } from '../scripts/score.mjs';
+import { trendPoints, rank } from '../scripts/score.mjs';
 import { mondayOf, weekLabel } from '../scripts/week.mjs';
 
 test('주차 계산', () => {
@@ -12,21 +12,18 @@ test('주차 계산', () => {
   assert.equal(weekLabel('2026-11-30'), '2026년 12월 1주차');
 });
 
-test('평가가 적으면 평점이 3.0 쪽으로 당겨진다', () => {
-  const few = blendedRating([{ rating: 5, count: 2 }]).avg;
-  const many = blendedRating([{ rating: 5, count: 5000 }]).avg;
-  assert.ok(few < 3.1 && many > 4.9);
-  assert.equal(blendedRating([null, null]).avg, null);
-});
-
-test('최근 관리 점수와 순위', () => {
-  assert.deepEqual([10, 60, 150, 300, 500].map(freshness), [25, 18, 10, 5, 0]);
+test('점수와 순위', () => {
+  assert.equal(trendPoints({ recent: 10, before: 10, hits: 500 }).pts, 15);
+  assert.equal(trendPoints({ recent: 20, before: 10, hits: 500 }).pts, 30);
+  assert.equal(trendPoints({ recent: 4, before: 10, hits: 500 }).pts, 0);
+  assert.equal(trendPoints({ recent: 9, before: 1, hits: 30 }).few, true);
   const rows = rank([
-    { id: 'a', name: '가', ios: null, play: { rating: 3, count: 50, updated: '2025-01-01' } },
-    { id: 'b', name: '나', ios: null, play: { rating: 4.8, count: 9000, updated: '2026-12-01' } },
-    { id: 'c', name: '다', ios: null, play: null },
-  ], '2026-12-14');
+    { id: 'a', name: '가', recent: 20, before: 20, hits: 800 },
+    { id: 'b', name: '나', recent: 80, before: 80, hits: 3000 },
+    { id: 'c', name: '다', recent: null, before: null, hits: 0 },
+  ]);
   assert.deepEqual(rows.map((r) => r.id), ['b', 'a', 'c']);
+  assert.equal(rows[0].total, 85);
   assert.equal(rows[2].total, 0);
 });
 

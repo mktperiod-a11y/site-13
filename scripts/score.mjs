@@ -1,45 +1,22 @@
-// 종합 점수(100점) = 평점 50 + 평가 참여 25 + 최근 관리 25
-import { daysBetween } from './week.mjs';
+// 종합 점수(100점) = 검색 관심도 70 + 최근 추세 30
+const FEW = 100;   // 최근 8주 값의 합이 이보다 작으면 추세를 재기에 자료가 적다고 본다
 
-const PRIOR_N = 100;   // 평가가 적은 앱은 3.0점 쪽으로 당긴다
-const PRIOR_AVG = 3.0;
-
-export function blendedRating(stores) {
-  let sum = 0, n = 0;
-  for (const s of stores) {
-    if (s && s.rating > 0 && s.count > 0) { sum += s.rating * s.count; n += s.count; }
-  }
-  if (!n) return { avg: null, count: 0 };
-  return { avg: (sum + PRIOR_AVG * PRIOR_N) / (n + PRIOR_N), count: n };
+export function trendPoints(e) {
+  if (e.recent == null) return { pts: 0, change: null, few: true };
+  if (e.hits < FEW || !e.before) return { pts: 15, change: null, few: true };
+  const ratio = e.recent / e.before;
+  return { pts: 30 * Math.min(1, Math.max(0, ratio - 0.5)), change: Math.round((ratio - 1) * 100), few: false };
 }
 
-export function freshness(days) {
-  if (days == null) return 0;
-  if (days <= 30) return 25;
-  if (days <= 90) return 18;
-  if (days <= 180) return 10;
-  if (days <= 365) return 5;
-  return 0;
-}
-
-export function scoreVendor(entry, weekDate) {
-  const stores = [entry.ios, entry.play];
-  const { avg, count } = blendedRating(stores);
-  const ratingPts = avg == null ? 0 : ((avg - 1) / 4) * 50;
-  const crowdPts = count ? Math.min(1, Math.log10(count + 1) / 5) * 25 : 0;
-  const dates = stores.map((s) => s && s.updated).filter(Boolean).sort();
-  const latest = dates.length ? dates[dates.length - 1] : null;
-  const freshPts = freshness(latest ? daysBetween(latest, weekDate) : null);
-  return {
-    total: Math.round((ratingPts + crowdPts + freshPts) * 10) / 10,
-    rating: avg == null ? null : Math.round(avg * 100) / 100,
-    count, latest,
-  };
-}
-
-export function rank(entries, weekDate) {
-  const rows = entries.map((e) => ({ ...e, ...scoreVendor(e, weekDate) }));
-  rows.sort((a, b) => b.total - a.total || b.count - a.count || a.name.localeCompare(b.name, 'ko'));
+export function rank(entries) {
+  const top = Math.max(...entries.map((e) => e.recent || 0)) || 1;
+  const rows = entries.map((e) => {
+    const index = e.recent == null ? null : Math.round((e.recent / top) * 1000) / 10;
+    const level = index == null ? 0 : Math.sqrt(index / 100) * 70;
+    const t = trendPoints(e);
+    return { ...e, index, change: t.change, few: t.few, total: Math.round((level + t.pts) * 10) / 10 };
+  });
+  rows.sort((a, b) => b.total - a.total || (b.index || 0) - (a.index || 0) || a.name.localeCompare(b.name, 'ko'));
   rows.forEach((r, i) => { r.rank = i + 1; });
   return rows;
 }

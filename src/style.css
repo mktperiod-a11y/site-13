@@ -26,6 +26,7 @@ tr.top td { background: #fffbe0; }
 ul.plain { padding-left: 18px; margin: 4px 0; }
 #foot { border-top: 1px solid #bbb; margin-top: 26px; padding-top: 8px; color: #666; font-size: 12px; }
 @media (max-width: 520px) {
+  th { white-space: normal; }
   .wide { display: none; }
   th, td { padding: 4px 3px; }
   #top span { display: block; margin: 0; }

@@ -1,242 +1,127 @@
 {
  "week": "2026-12-14",
- "collectedAt": "2026-12-14T03:32:03.472Z",
+ "collectedAt": "2026-12-14T03:43:54.906Z",
+ "anchor": "ondisk",
  "failed": [],
  "entries": [
   {
    "id": "ondisk",
    "name": "온디스크",
-   "ios": {
-    "rating": 4.0867,
-    "count": 842,
-    "updated": "2026-08-10"
-   },
-   "play": {
-    "rating": 4.767472267150879,
-    "count": 15484,
-    "updated": "2026-10-14",
-    "installs": "50만+"
-   }
+   "recent": 92.2,
+   "before": 112.3,
+   "hits": 3617
   },
   {
    "id": "kdisk",
    "name": "케이디스크",
-   "ios": {
-    "rating": 3.73649,
-    "count": 148,
-    "updated": "2026-11-16"
-   },
-   "play": {
-    "rating": 4.880000114440918,
-    "count": 624,
-    "updated": "2026-10-13",
-    "installs": "5만+"
-   }
+   "recent": 18.7,
+   "before": 23.1,
+   "hits": 739
   },
   {
    "id": "filebogo",
    "name": "파일보고",
-   "ios": {
-    "rating": 5,
-    "count": 2,
-    "updated": "2026-05-27"
-   },
-   "play": {
-    "rating": 3.520581007003784,
-    "count": 4036,
-    "updated": "2026-07-24",
-    "installs": "10만+"
-   }
+   "recent": 4.3,
+   "before": 4.7,
+   "hits": 160
   },
   {
    "id": "yesfile",
    "name": "예스파일",
-   "ios": {
-    "rating": 4.2009,
-    "count": 5978,
-    "updated": "2026-11-02"
-   },
-   "play": {
-    "rating": 3.802469253540039,
-    "count": 1625,
-    "updated": "2026-11-05",
-    "installs": "50만+"
-   }
+   "recent": 41.2,
+   "before": 54,
+   "hits": 1684
   },
   {
    "id": "wedisk",
    "name": "위디스크",
-   "ios": null,
-   "play": {
-    "rating": 3.490000009536743,
-    "count": 267,
-    "updated": "2026-11-11",
-    "installs": "10만+"
-   }
+   "recent": 18.9,
+   "before": 23,
+   "hits": 740
   },
   {
    "id": "filenori",
    "name": "파일노리",
-   "ios": null,
-   "play": {
-    "rating": 4.264705657958984,
-    "count": 215,
-    "updated": "2026-11-23",
-    "installs": "5만+"
-   }
+   "recent": 15.7,
+   "before": 19.1,
+   "hits": 615
   },
   {
    "id": "filekuki",
    "name": "파일쿠키",
-   "ios": {
-    "rating": 4.75301,
-    "count": 166,
-    "updated": "2026-04-07"
-   },
-   "play": {
-    "rating": 4.570248126983643,
-    "count": 1216,
-    "updated": "2025-12-08",
-    "installs": "5만+"
-   }
+   "recent": 10.3,
+   "before": 4.8,
+   "hits": 267
   },
   {
    "id": "filesun",
    "name": "파일썬",
-   "ios": {
-    "rating": 4.36121,
-    "count": 861,
-    "updated": "2026-11-09"
-   },
-   "play": {
-    "rating": 4.7382683753967285,
-    "count": 15218,
-    "updated": "2026-12-03",
-    "installs": "50만+"
-   }
+   "recent": 34.2,
+   "before": 42.5,
+   "hits": 1356
   },
   {
    "id": "filejo",
    "name": "파일조",
-   "ios": {
-    "rating": 2.09756,
-    "count": 123,
-    "updated": "2026-06-09"
-   },
-   "play": {
-    "rating": 4.29007625579834,
-    "count": 456,
-    "updated": "2026-09-16",
-    "installs": "10만+"
-   }
+   "recent": 39.4,
+   "before": 52.9,
+   "hits": 1633
   },
   {
    "id": "filemong",
    "name": "파일몽",
-   "ios": null,
-   "play": {
-    "rating": 4.821073532104492,
-    "count": 5039,
-    "updated": "2026-05-27",
-    "installs": "10만+"
-   }
+   "recent": 18,
+   "before": 20.9,
+   "hits": 687
   },
   {
    "id": "filemaru",
    "name": "파일마루",
-   "ios": {
-    "rating": 2.43478,
-    "count": 23,
-    "updated": "2023-02-22"
-   },
-   "play": {
-    "rating": 2.440000057220459,
-    "count": 752,
-    "updated": "2025-12-30",
-    "installs": "10만+"
-   }
+   "recent": 2.5,
+   "before": 0.9,
+   "hits": 60
   },
   {
    "id": "ssadafile",
    "name": "싸다파일",
-   "ios": {
-    "rating": 2.5,
-    "count": 18,
-    "updated": "2024-02-22"
-   },
-   "play": {
-    "rating": 4.453703880310059,
-    "count": 2172,
-    "updated": "2026-09-09",
-    "installs": "10만+"
-   }
+   "recent": 1.8,
+   "before": 1.2,
+   "hits": 52
   },
   {
    "id": "filecity",
    "name": "파일시티",
-   "ios": {
-    "rating": 4.09999,
-    "count": 10,
-    "updated": "2026-10-29"
-   },
-   "play": {
-    "rating": 4.365079402923584,
-    "count": 63,
-    "updated": "2026-10-29",
-    "installs": "1만+"
-   }
+   "recent": 5.4,
+   "before": 4.6,
+   "hits": 178
   },
   {
    "id": "todisk",
    "name": "투디스크",
-   "ios": {
-    "rating": 3.92688,
-    "count": 506,
-    "updated": "2023-07-17"
-   },
-   "play": {
-    "rating": 3.130000114440918,
-    "count": 223,
-    "updated": "2026-08-03",
-    "installs": "5만+"
-   }
+   "recent": 8,
+   "before": 8.6,
+   "hits": 293
   },
   {
    "id": "filestar",
    "name": "파일스타",
-   "ios": null,
-   "play": {
-    "rating": 3.6666667461395264,
-    "count": 24,
-    "updated": "2026-09-10",
-    "installs": "1만+"
-   }
+   "recent": 3.8,
+   "before": 1.2,
+   "hits": 89
   },
   {
    "id": "geniefile",
    "name": "지니파일",
-   "ios": null,
-   "play": {
-    "rating": 4.869999885559082,
-    "count": 145,
-    "updated": "2026-12-09",
-    "installs": "5천+"
-   }
+   "recent": 3.8,
+   "before": 4.7,
+   "hits": 151
   },
   {
    "id": "bigfile",
    "name": "빅파일",
-   "ios": {
-    "rating": 2.22034,
-    "count": 59,
-    "updated": "2026-10-29"
-   },
-   "play": {
-    "rating": 3.878048896789551,
-    "count": 82,
-    "updated": "2026-08-19",
-    "installs": "5만+"
-   }
+   "recent": 13.9,
+   "before": 18.3,
+   "hits": 569
   }
  ]
 }

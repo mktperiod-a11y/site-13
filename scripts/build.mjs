@@ -21,7 +21,7 @@ const files = (await readdir(new URL('data/weeks/', root))).filter((f) => f.ends
 const weeks = [];
 for (const f of files) {
   const w = await read('data/weeks/' + f);
-  const rows = rank(w.entries, w.week);
+  const rows = rank(w.entries);
   const prev = weeks.length ? weeks[weeks.length - 1] : null;
   for (const r of rows) {
     const before = prev && prev.rows.find((p) => p.id === r.id);
@@ -38,19 +38,22 @@ function moveCell(m) {
   return m > 0 ? `<span class="up">▲${m}</span>` : `<span class="down">▼${-m}</span>`;
 }
 
+function changeCell(r) {
+  if (r.index == null) return '확인 안 됨';
+  if (r.few) return '<span class="dim">자료 적음</span>';
+  if (r.change === 0) return '<span class="dim">0%</span>';
+  return r.change > 0 ? `<span class="up">+${r.change}%</span>` : `<span class="down">${r.change}%</span>`;
+}
+
 function table(w) {
-  const body = w.rows.map((r) => {
-    const apps = [r.ios && '아이폰', r.play && '안드로이드'].filter(Boolean).join('·') || '없음';
-    return `<tr${r.rank <= 3 ? ' class="top"' : ''}><td>${r.rank}</td><td>${moveCell(r.move)}</td>` +
-      `<td class="name"><a href="${esc(home[r.id])}" rel="nofollow noopener">${esc(r.name)}</a></td>` +
-      `<td class="num">${r.total.toFixed(1)}</td><td class="num">${r.rating == null ? '-' : r.rating.toFixed(2)}</td>` +
-      `<td class="num wide">${r.count.toLocaleString('ko-KR')}</td>` +
-      `<td class="wide">${r.latest ? dot(r.latest) : '확인 안 됨'}</td><td class="wide">${apps}</td></tr>`;
-  }).join('\n');
+  const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td>${r.rank}</td><td>${moveCell(r.move)}</td>` +
+    `<td class="name"><a href="${esc(home[r.id])}" rel="nofollow noopener">${esc(r.name)}</a></td>` +
+    `<td class="num">${r.total.toFixed(1)}</td><td class="num">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
+    `<td class="num">${changeCell(r)}</td></tr>`).join('\n');
   return `<table>
-<tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th>평점</th><th class="wide">평가 수</th><th class="wide">앱 업데이트</th><th class="wide">앱</th></tr>
+<tr><th>순위</th><th>변동</th><th>웹하드</th><th>점수</th><th>검색 관심도</th><th>4주 전 대비</th></tr>
 ${body}
-</table>`;
+</table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
 
 function page({ path, title, desc, body }) {
@@ -80,7 +83,7 @@ function page({ path, title, desc, body }) {
 <div id="top"><b><a href="${BASE}/">${esc(site.name)}</a></b><span>${esc(site.slogan)}</span></div>
 <div id="menu"><a href="${BASE}/">이번 주 순위</a><a href="${BASE}/week/">지난 순위</a><a href="${BASE}/about/">순위 매기는 법</a></div>
 ${body}
-<div id="foot">${esc(site.name)} · 순위는 앱 마켓에 공개된 수치로만 계산합니다. 자료의 양이나 내용은 평가하지 않습니다.${site.operator ? `<br>운영: ${esc(site.operator)}` : ''}${site.contact ? `<br>정정·삭제 요청: ${esc(site.contact)}` : ''}</div>
+<div id="foot">${esc(site.name)} · 순위는 구글 트렌드에 공개된 검색 관심도로 계산합니다. 자료의 양이나 내용은 평가하지 않습니다.${site.operator ? `<br>운영: ${esc(site.operator)}` : ''}${site.contact ? `<br>정정·삭제 요청: ${esc(site.contact)}` : ''}</div>
 </div>
 </body>
 </html>
@@ -88,8 +91,9 @@ ${body}
 }
 
 const notes = (w) => `<ul class="note">
-<li>점수는 100점 만점입니다. 평점 50점, 평가 참여 25점, 최근 관리 25점을 더합니다. <a href="${BASE}/about/">자세히 보기</a></li>
-<li>평점은 아이폰·안드로이드 앱 평점을 평가 수만큼 반영해 합친 값입니다.</li>
+<li>점수는 100점 만점입니다. 검색 관심도 70점과 최근 추세 30점을 더합니다. <a href="${BASE}/about/">자세히 보기</a></li>
+<li>검색 관심도는 구글에서 업체 이름을 찾은 정도입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
+<li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다.</li>
 <li>${w.first ? '첫 집계라서 변동은 다음 주부터 표시됩니다.' : '변동은 바로 앞 주 순위와 견준 값입니다.'}</li>
 </ul>`;
 
@@ -150,21 +154,21 @@ await emit('/about/', page({
 <p class="stamp">누구나 직접 확인할 수 있는 숫자만 씁니다.</p>
 <h2>어디서 가져오나</h2>
 <ul class="plain">
-<li>애플 App Store와 Google Play에 공개된 앱 평점, 평가 수, 마지막 업데이트 날짜</li>
-<li>매주 월요일 아침에 자동으로 다시 받아 옵니다.</li>
+<li>구글 트렌드에 공개된 검색 관심도입니다. 지역은 대한민국, 기간은 최근 3개월입니다.</li>
+<li>검색어는 업체 이름 하나뿐입니다. 매주 월요일 아침에 자동으로 다시 받아 옵니다.</li>
+<li>구글 검색만 반영합니다. 네이버나 다음에서 찾은 횟수는 들어 있지 않습니다.</li>
 </ul>
 <h2>점수 (100점 만점)</h2>
 <table>
 <tr><th>항목</th><th>배점</th><th>계산</th></tr>
-<tr><td>평점</td><td>50</td><td class="name">두 마켓 평점을 평가 수만큼 반영해 합칩니다. 평가가 적은 앱은 3.0점 쪽으로 당겨서 계산합니다.</td></tr>
-<tr><td>평가 참여</td><td>25</td><td class="name">평가한 사람이 많을수록 높습니다. 10만 명이면 만점입니다.</td></tr>
-<tr><td>최근 관리</td><td>25</td><td class="name">앱을 마지막으로 고친 날이 30일 안이면 25점, 90일 안 18점, 반년 안 10점, 1년 안 5점입니다.</td></tr>
+<tr><td>검색 관심도</td><td>70</td><td class="name">최근 4주 동안 업체 이름을 찾은 정도입니다. 가장 많이 찾은 곳을 100으로 두고 견줍니다. 큰 곳만 유리하지 않도록 제곱근으로 줄여서 반영합니다.</td></tr>
+<tr><td>최근 추세</td><td>30</td><td class="name">최근 4주를 그 앞 4주와 견줍니다. 같으면 15점, 50% 넘게 늘면 30점, 절반 아래로 줄면 0점입니다. 찾는 사람이 너무 적어 추세를 재기 어려운 곳은 15점으로 두고 "자료 적음"으로 적습니다.</td></tr>
 </table>
-<h2>보지 않는 것</h2>
+<h2>알아 둘 점</h2>
 <ul class="plain">
+<li>많이 찾는다고 꼭 좋은 곳은 아닙니다. 이 순위는 요즘 사람들이 어디를 많이 찾는지를 보여 줍니다.</li>
 <li>자료가 얼마나 많은지, 어떤 자료가 있는지는 평가하지 않습니다.</li>
 <li>돈을 받고 순위를 올리거나 내리지 않습니다.</li>
-<li>앱이 없거나 마켓에서 확인되지 않는 항목은 0점으로 두고 "확인 안 됨"으로 적습니다.</li>
 </ul>
 <h2>틀린 내용이 있다면</h2>
 <p>${site.contact ? `${esc(site.contact)} 로 알려 주세요. 확인한 뒤 다음 집계에 고칩니다.` : '확인한 뒤 다음 집계에 고칩니다.'}</p>`,
