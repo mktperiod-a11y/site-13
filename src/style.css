@@ -16,7 +16,7 @@ a:visited { color: #5a3f99; }
 #menu a.on { color: var(--navy); font-weight: bold; border-bottom-color: var(--navy); }
 
 h1 { font-size: 21px; letter-spacing: -0.5px; margin: 0 0 4px; }
-h2 { font-size: 16px; margin: 30px 0 8px; padding-left: 8px; border-left: 3px solid var(--navy); }
+h2 { font-size: 17px; letter-spacing: -0.3px; margin: 36px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
 .stamp { color: var(--sub); font-size: 13px; margin: 0 0 14px; }
 
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
@@ -44,9 +44,16 @@ tr.top .rk { background: var(--navy); color: #fff; }
 
 .box { background: var(--tint); border-left: 3px solid var(--navy); padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
 .box b { font-size: 13px; color: #3d4a33; }
-ul.plain { padding-left: 18px; margin: 4px 0; }
+ul.plain { list-style: none; padding: 0; margin: 4px 0; }
+ul.plain li { position: relative; padding: 3px 0 3px 16px; }
+ul.plain li:before { content: ""; position: absolute; left: 3px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: #9cc56a; }
+.rule { border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; margin: 0 0 8px; }
+.rule .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rule .head b { font-size: 15px; }
+.rule .pt { flex: none; padding: 2px 10px; border-radius: 999px; background: var(--tint); color: var(--navy); font-size: 13px; font-weight: bold; }
+.rule p { margin: 6px 0 0; color: #3a4354; font-size: 14px; }
 .note { color: var(--sub); font-size: 13px; margin: 10px 0 0; padding-left: 18px; }
-.go { display: inline-block; margin: 14px 0 0; padding: 9px 14px; border: 1px solid var(--navy); border-radius: 4px; color: var(--navy); text-decoration: none; font-weight: bold; }
+.go { display: inline-block; margin: 12px 0 0; padding: 9px 14px; border: 1px solid var(--navy); border-radius: 4px; color: var(--navy); text-decoration: none; font-weight: bold; }
 .go:visited { color: var(--navy); }
 .go:hover { background: var(--tint); }
 
