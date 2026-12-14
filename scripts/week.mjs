@@ -18,3 +18,9 @@ export function weekLabel(monday) {
 export function daysBetween(fromIso, toIso) {
   return Math.round((Date.parse(toIso.slice(0, 10)) - Date.parse(fromIso.slice(0, 10))) / DAY);
 }
+
+// 주가 속한 해·달·주차 (목요일 기준)
+export function weekParts(monday) {
+  const thu = new Date(Date.parse(monday + 'T00:00:00Z') + 3 * DAY);
+  return { year: thu.getUTCFullYear(), month: thu.getUTCMonth() + 1, nth: Math.floor((thu.getUTCDate() - 1) / 7) + 1 };
+}
