@@ -124,7 +124,7 @@ table.grid th a { color: inherit; }
 @media (max-width: 520px) { .kv div { flex-wrap: wrap; } .kv div .k { font-size: 13px; } }
 /* 글자 버튼: 본문보다 진한 글자에 초록 화살표 */
 .stamp a, .note a, .note2 a, #foot a, .kv .t a, summary a, .stamp a:visited, .note a:visited, .note2 a:visited, #foot a:visited, .kv .t a:visited, summary a:visited { color: #2b3443; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; display: inline-block; padding: 3px 0; }
-.stamp a:after, .note a:after, .note2 a:after, #foot a:after, .kv .t a:after, summary a:after { content: "›"; margin-left: 4px; color: var(--navy); font-weight: bold; }
+.stamp a:after, .note a:after, .note2 a:after, #foot a:after, .kv .t a:after, summary a:after { content: "›"; margin-left: 4px; font-weight: bold; }
 .stamp a:hover, .note a:hover, .note2 a:hover, #foot a:hover, .kv .t a:hover, summary a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 #foot a, #foot a:visited { font-size: 13px; }
 table.grid th a, table.grid th a:visited { text-decoration: none; }
