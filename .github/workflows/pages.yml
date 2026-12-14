@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: 이번 주 검색 관심도 받기
+      - name: 이번 주 자료 받기
         if: github.event_name != 'push'
         run: |
           npm run collect

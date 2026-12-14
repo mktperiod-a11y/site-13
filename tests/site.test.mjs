@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
-import { trendPoints, rank } from '../scripts/score.mjs';
+import { trendPoints, sitePoints, rank } from '../scripts/score.mjs';
 import { mondayOf, weekLabel } from '../scripts/week.mjs';
 
 test('주차 계산', () => {
@@ -13,8 +13,8 @@ test('주차 계산', () => {
 });
 
 test('점수와 순위', () => {
-  assert.equal(trendPoints({ recent: 10, before: 10, hits: 500 }).pts, 15);
-  assert.equal(trendPoints({ recent: 20, before: 10, hits: 500 }).pts, 30);
+  assert.equal(trendPoints({ recent: 10, before: 10, hits: 500 }).pts, 0.5);
+  assert.equal(trendPoints({ recent: 20, before: 10, hits: 500 }).pts, 1);
   assert.equal(trendPoints({ recent: 4, before: 10, hits: 500 }).pts, 0);
   assert.equal(trendPoints({ recent: 9, before: 1, hits: 30 }).few, true);
   const rows = rank([
@@ -23,9 +23,17 @@ test('점수와 순위', () => {
     { id: 'c', name: '다', recent: null, before: null, hits: 0 },
   ]);
   assert.deepEqual(rows.map((r) => r.id), ['b', 'a', 'c']);
-  assert.equal(rows[0].total, 95.5);
+  assert.equal(rows[0].total, 95.7);
   assert.equal(rows[2].total, 70);
   assert.ok(rows.every((r) => r.total >= 70 && r.total <= 100));
+  assert.equal(sitePoints(10000), 1);
+  assert.equal(sitePoints(1000000), 0);
+  assert.equal(sitePoints(null), 0);
+  const withSite = rank([
+    { id: 'a', name: '가', recent: 50, before: 50, hits: 800, site: 500000 },
+    { id: 'b', name: '나', recent: 50, before: 50, hits: 800, site: 20000 },
+  ]);
+  assert.deepEqual(withSite.map((r) => r.id), ['b', 'a']);
 });
 
 test('빌드 결과의 내부 링크가 끊기지 않는다', () => {

@@ -49,6 +49,13 @@ function changeCell(r) {
   return r.change > 0 ? `<span class="up">+${r.change}%</span>` : `<span class="down">${r.change}%</span>`;
 }
 
+// 접속 규모 순위(Tranco)를 읽기 쉽게: 9,205위 / 2.2만 위 / 100만 위 밖
+function siteCell(r) {
+  if (r.site === undefined) return '<span class="dim">-</span>';
+  if (!r.site) return '<span class="dim">100만 위 밖</span>';
+  return r.site < 10000 ? `${r.site.toLocaleString('en-US')}위` : `${(r.site / 10000).toFixed(1)}만 위`;
+}
+
 // 12주 흐름을 보여 주는 작은 막대 그림. 숫자는 업체 쪽에 표로 있다.
 function spark(r) {
   if (!r.bars.length) return '';
@@ -64,11 +71,11 @@ function table(w) {
   const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td><span class="rk">${r.rank}</span></td><td>${moveCell(r.move)}</td>` +
     `<td class="name"><a href="${BASE}/w/${r.id}/">${icon(r.id, 28)}${esc(r.name)}</a></td>` +
     `<td class="score">${r.total.toFixed(1)}</td><td class="num mid">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
-    `<td class="num">${changeCell(r)}</td><td class="wide">${spark(r)}</td>` +
+    `<td class="num">${changeCell(r)}</td><td class="num mid">${siteCell(r)}</td><td class="wide">${spark(r)}</td>` +
     `<td><a class="out" href="${esc(home[r.id])}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">바로가기</a></td></tr>`).join('\n');
   return `<table>
 <caption class="vh">${w.label} 웹하드 순위</caption>
-<tr><th scope="col">순위</th><th scope="col">변동</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col">4주 전 대비</th><th scope="col" class="wide">12주 흐름</th><th scope="col">홈페이지</th></tr>
+<tr><th scope="col">순위</th><th scope="col">변동</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col">4주 전 대비</th><th scope="col" class="mid">접속 규모</th><th scope="col" class="wide">12주 흐름</th><th scope="col">홈페이지</th></tr>
 ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
@@ -135,7 +142,7 @@ function page({ path, title, desc, body, extra }) {
 <div id="menu">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : to === '/week/' ? /^\/(week|month|year)\//.test(path) : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</div>
 ${body}
 <div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
-<p>자료: 구글 트렌드 공개 검색 관심도 (대한민국). 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
+<p>자료: 구글 트렌드 검색 관심도 (대한민국), Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
 </div>
 </body>
 </html>
@@ -143,9 +150,10 @@ ${body}
 }
 
 const notes = (w) => `<ul class="note">
-<li>점수는 70점에서 100점 사이로 매깁니다. 검색 관심도와 최근 추세를 함께 봅니다. <a href="${BASE}/about/">자세히 보기</a></li>
+<li>점수는 70점에서 100점 사이로 매깁니다. 검색 관심도, 최근 추세, 접속 규모를 함께 봅니다. <a href="${BASE}/about/">자세히 보기</a></li>
 <li>검색 관심도는 구글에서 업체 이름을 찾은 정도입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
 <li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다. 업체 이름을 누르면 12주 기록이 나옵니다.</li>
+<li>접속 규모는 전 세계 사이트를 접속이 많은 순으로 줄 세운 Tranco 목록에서 그 업체 주소가 몇 위인지입니다.</li>
 <li>${w.first ? '첫 집계라서 변동은 다음 주부터 표시됩니다.' : '변동은 바로 앞 주 순위와 견준 값입니다.'}</li>
 </ul>`;
 
@@ -207,6 +215,7 @@ for (const r of latest.rows) {
 <div><span class="k">점수</span><span><b class="sc">${r.total.toFixed(1)}</b></span></div>
 <div><span class="k">검색 관심도</span><span><b>${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}</b></span></div>
 <div><span class="k">4주 전 대비</span><span>${changeCell(r)}</span></div>
+<div><span class="k">접속 규모 (전 세계 사이트 순위)</span><span><b>${siteCell(r)}</b></span></div>
 </div>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 바로가기</a>
 ${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
@@ -319,7 +328,7 @@ ${list.slice().reverse().map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.
 <details${yi === 0 ? ' open' : ''}><summary>${year}년 <span>${years.get(year).length}주</span></summary>
 ${inner}
 </details></section>`;
-  }).join('\n')}${weeks.some((w) => w.backfilled) ? `\n<p class="note2">${weeks.filter((w) => w.backfilled).at(-1).label}까지는 구글 트렌드에 남아 있는 지난 자료로 한꺼번에 계산한 기록입니다. 그 뒤로는 매주 월요일에 받아 쌓습니다.</p>` : ''}`,
+  }).join('\n')}${weeks.some((w) => w.backfilled) ? `\n<p class="note2">${weeks.filter((w) => w.backfilled).at(-1).label}까지는 구글 트렌드와 Tranco에 남아 있는 지난 자료로 한꺼번에 계산한 기록입니다. 그 뒤로는 매주 월요일에 받아 쌓습니다.</p>` : ''}`,
 }));
 
 await emit('/about/', page({
@@ -327,23 +336,27 @@ await emit('/about/', page({
   title: `순위 매기는 법 - ${site.name}`,
   desc: `${site.name}의 웹하드 순위가 어떤 자료로 어떻게 계산되는지 적었습니다.`,
   body: `<h1>순위 매기는 법</h1>
-<p class="stamp">누구나 직접 확인할 수 있는 숫자만 씁니다.</p>
+<p class="stamp">누구나 직접 확인할 수 있는 숫자만 씁니다. 자료는 두 곳에서 가져옵니다.</p>
 <h2>어디서 가져오나</h2>
 <ul class="plain">
 <li>구글 트렌드에 공개된 검색 관심도입니다. 지역은 대한민국, 기간은 최근 3개월입니다.</li>
 <li>검색어는 업체 이름 하나뿐입니다. 매주 월요일 아침에 자동으로 다시 받아 옵니다.</li>
-<li>구글 검색만 반영합니다. 네이버나 다음에서 찾은 횟수는 들어 있지 않습니다.</li>
+<li>검색 자료는 구글 검색만 반영합니다. 네이버나 다음에서 찾은 횟수는 들어 있지 않습니다.</li>
 <li>업체별 쪽에는 구글 트렌드 원본으로 가는 링크가 있어서 누구나 같은 값을 확인할 수 있습니다.</li>
+<li>Tranco 사이트 순위입니다. 대학 연구진이 여러 기관의 접속 자료를 합쳐 전 세계 사이트 100만 곳을 접속이 많은 순으로 줄 세운 목록이고, tranco-list.eu 에서 누구나 내려받을 수 있습니다.</li>
+<li>Tranco 순위는 업체 대표 주소 하나로 찾습니다. 최근 30일을 합친 값이고, 월요일 전날 목록을 씁니다.</li>
 </ul>
 <h2>무엇을 보나</h2>
 <div class="rule"><div class="head"><b>검색 관심도</b></div>
 <p>최근 4주 동안 업체 이름을 얼마나 찾았는지 봅니다. 가장 많이 찾은 곳을 100으로 두고 견줍니다.</p></div>
 <div class="rule"><div class="head"><b>최근 추세</b></div>
 <p>최근 4주를 그 앞 4주와 견줘 찾는 사람이 늘고 있는지 줄고 있는지 봅니다. 찾는 사람이 너무 적어 추세를 재기 어려운 곳은 "자료 적음"으로 적습니다.</p></div>
-<p class="note2">두 가지를 합쳐 70점에서 100점 사이로 점수를 냅니다. 가장 낮은 점수가 70점이고, 검색 관심도를 더 크게 반영합니다.</p>
+<div class="rule"><div class="head"><b>접속 규모</b></div>
+<p>Tranco 목록에서 업체 주소가 몇 위인지 봅니다. 순위가 앞설수록 실제로 드나드는 사람이 많다는 뜻입니다. 100만 위 안에 없는 곳은 "100만 위 밖"으로 적습니다.</p></div>
+<p class="note2">세 가지를 합쳐 70점에서 100점 사이로 점수를 냅니다. 가장 낮은 점수가 70점이고, 검색 관심도를 더 크게 반영합니다.</p>
 <h2>알아 둘 점</h2>
 <ul class="plain">
-<li>많이 찾는다고 꼭 좋은 곳은 아닙니다. 이 순위는 요즘 사람들이 어디를 많이 찾는지를 보여 줍니다.</li>
+<li>많이 찾는다고 꼭 좋은 곳은 아닙니다. 이 순위는 요즘 사람들이 어디를 많이 찾고 드나드는지를 보여 줍니다.</li>
 <li>자료가 얼마나 많은지, 어떤 자료가 있는지는 평가하지 않습니다.</li>
 <li>돈을 받고 순위를 올리거나 내리지 않습니다.</li>
 </ul>
