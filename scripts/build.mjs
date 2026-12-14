@@ -142,7 +142,7 @@ function page({ path, title, desc, body, extra }) {
 <div id="menu">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : to === '/week/' ? /^\/(week|month|year)\//.test(path) : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</div>
 ${body}
 <div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
-<p>자료: 구글 트렌드 검색 관심도 (대한민국), Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
+<p>자료: 구글 트렌드·네이버 데이터랩 검색 추이, Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다. <a href="${BASE}/about/">순위 매기는 법</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
 </div>
 </body>
 </html>
@@ -151,7 +151,7 @@ ${body}
 
 const notes = (w) => `<ul class="note">
 <li>점수는 70점에서 100점 사이로 매깁니다. 검색 관심도, 최근 추세, 접속 규모를 함께 봅니다. <a href="${BASE}/about/">자세히 보기</a></li>
-<li>검색 관심도는 구글에서 업체 이름을 찾은 정도입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
+<li>검색 관심도는 구글과 네이버에서 업체 이름을 찾은 정도를 합친 값입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
 <li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다. 업체 이름을 누르면 12주 기록이 나옵니다.</li>
 <li>접속 규모는 전 세계 사이트를 접속이 많은 순으로 줄 세운 Tranco 목록에서 그 업체 주소가 몇 위인지입니다.</li>
 <li>${w.first ? '첫 집계라서 변동은 다음 주부터 표시됩니다.' : '변동은 바로 앞 주 순위와 견준 값입니다.'}</li>
@@ -213,13 +213,15 @@ for (const r of latest.rows) {
 <div><span class="k">순위</span><span><b>${r.rank}위</b> <span class="dim">/ ${latest.rows.length}곳</span></span></div>
 <div><span class="k">지난주 대비</span><span>${r.move === null ? '<span class="dim">첫 집계</span>' : moveCell(r.move)}</span></div>
 <div><span class="k">점수</span><span><b class="sc">${r.total.toFixed(1)}</b></span></div>
-<div><span class="k">검색 관심도</span><span><b>${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}</b></span></div>
+<div><span class="k">검색 관심도</span><span><b>${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}</b></span></div>${r.nIndex == null ? '' : `
+<div><span class="k">　구글에서</span><span>${r.gIndex == null ? '-' : r.gIndex.toFixed(1)}</span></div>
+<div><span class="k">　네이버에서</span><span>${r.nIndex.toFixed(1)}</span></div>`}
 <div><span class="k">4주 전 대비</span><span>${changeCell(r)}</span></div>
 <div><span class="k">접속 규모 (전 세계 사이트 순위)</span><span><b>${siteCell(r)}</b></span></div>
 </div>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 바로가기</a>
-${r.bars.length ? `<h2>최근 12주 검색 관심도</h2>
-<p class="stamp">이번 주 1위 업체의 최근 4주 평균을 100으로 둔 값입니다. 주별 값은 아래 표에 있습니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
+${r.bars.length ? `<h2>최근 12주 구글 검색 흐름</h2>
+<p class="stamp">구글에서 가장 많이 찾은 업체의 최근 4주 평균을 100으로 둔 값입니다. 주별 값은 아래 표에 있습니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
 ${chart(r, latest.week)}
 <div class="scroll"><table class="small">
 <caption class="vh">${esc(r.name)} 주별 검색 관심도</caption>
@@ -328,7 +330,7 @@ ${list.slice().reverse().map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.
 <details${yi === 0 ? ' open' : ''}><summary>${year}년 <span>${years.get(year).length}주</span></summary>
 ${inner}
 </details></section>`;
-  }).join('\n')}${weeks.some((w) => w.backfilled) ? `\n<p class="note2">${weeks.filter((w) => w.backfilled).at(-1).label}까지는 구글 트렌드와 Tranco에 남아 있는 지난 자료로 한꺼번에 계산한 기록입니다. 그 뒤로는 매주 월요일에 받아 쌓습니다.</p>` : ''}`,
+  }).join('\n')}${weeks.some((w) => w.backfilled) ? `\n<p class="note2">${weeks.filter((w) => w.backfilled).at(-1).label}까지는 구글 트렌드, 네이버 데이터랩, Tranco에 남아 있는 지난 자료로 한꺼번에 계산한 기록입니다. 그 뒤로는 매주 월요일에 받아 쌓습니다.</p>` : ''}`,
 }));
 
 await emit('/about/', page({
@@ -336,19 +338,20 @@ await emit('/about/', page({
   title: `순위 매기는 법 - ${site.name}`,
   desc: `${site.name}의 웹하드 순위가 어떤 자료로 어떻게 계산되는지 적었습니다.`,
   body: `<h1>순위 매기는 법</h1>
-<p class="stamp">누구나 직접 확인할 수 있는 숫자만 씁니다. 자료는 두 곳에서 가져옵니다.</p>
+<p class="stamp">누구나 직접 확인할 수 있는 숫자만 씁니다. 자료는 세 곳에서 가져옵니다.</p>
 <h2>어디서 가져오나</h2>
 <ul class="plain">
 <li>구글 트렌드에 공개된 검색 관심도입니다. 지역은 대한민국, 기간은 최근 3개월입니다.</li>
 <li>검색어는 업체 이름 하나뿐입니다. 매주 월요일 아침에 자동으로 다시 받아 옵니다.</li>
-<li>검색 자료는 구글 검색만 반영합니다. 네이버나 다음에서 찾은 횟수는 들어 있지 않습니다.</li>
+<li>네이버 데이터랩의 검색어트렌드입니다. 같은 업체 이름으로, 같은 기간을 봅니다. datalab.naver.com 에서 누구나 같은 값을 확인할 수 있습니다.</li>
+<li>다음 등 다른 검색에서 찾은 횟수는 들어 있지 않습니다.</li>
 <li>업체별 쪽에는 구글 트렌드 원본으로 가는 링크가 있어서 누구나 같은 값을 확인할 수 있습니다.</li>
 <li>Tranco 사이트 순위입니다. 대학 연구진이 여러 기관의 접속 자료를 합쳐 전 세계 사이트 100만 곳을 접속이 많은 순으로 줄 세운 목록이고, tranco-list.eu 에서 누구나 내려받을 수 있습니다.</li>
 <li>Tranco 순위는 업체 대표 주소 하나로 찾습니다. 최근 30일을 합친 값이고, 월요일 전날 목록을 씁니다.</li>
 </ul>
 <h2>무엇을 보나</h2>
 <div class="rule"><div class="head"><b>검색 관심도</b></div>
-<p>최근 4주 동안 업체 이름을 얼마나 찾았는지 봅니다. 가장 많이 찾은 곳을 100으로 두고 견줍니다.</p></div>
+<p>최근 4주 동안 구글과 네이버에서 업체 이름을 얼마나 찾았는지 봅니다. 두 곳의 값을 합쳐, 가장 많이 찾은 곳을 100으로 두고 견줍니다.</p></div>
 <div class="rule"><div class="head"><b>최근 추세</b></div>
 <p>최근 4주를 그 앞 4주와 견줘 찾는 사람이 늘고 있는지 줄고 있는지 봅니다. 찾는 사람이 너무 적어 추세를 재기 어려운 곳은 "자료 적음"으로 적습니다.</p></div>
 <div class="rule"><div class="head"><b>접속 규모</b></div>

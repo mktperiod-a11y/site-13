@@ -34,6 +34,13 @@ test('점수와 순위', () => {
     { id: 'b', name: '나', recent: 50, before: 50, hits: 800, site: 20000 },
   ]);
   assert.deepEqual(withSite.map((r) => r.id), ['b', 'a']);
+  const withNaver = rank([
+    { id: 'a', name: '가', recent: 60, before: 60, hits: 800, naver: { recent: 20, before: 20 } },
+    { id: 'b', name: '나', recent: 50, before: 50, hits: 800, naver: { recent: 90, before: 90 } },
+  ]);
+  assert.deepEqual(withNaver.map((r) => r.id), ['b', 'a']);
+  assert.equal(withNaver[0].index, 100);
+  assert.equal(withNaver[1].nIndex, 22.2);
 });
 
 test('빌드 결과의 내부 링크가 끊기지 않는다', () => {
