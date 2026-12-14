@@ -72,18 +72,17 @@ ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
 
-// 이번 주에 눈에 띄는 곳 세 칸
+// 이번 주에 눈에 띄는 곳 세 줄
 function highlights(w) {
   const moving = w.rows.filter((r) => !r.few && r.change != null);
   const up = moving.slice().sort((a, b) => b.change - a.change)[0];
   const down = moving.slice().sort((a, b) => a.change - b.change)[0];
   const most = w.rows.slice().sort((a, b) => (b.index || 0) - (a.index || 0))[0];
-  const tile = (label, r, value) => `<a class="tile" href="${BASE}/w/${r.id}/"><span class="lab">${label}</span>` +
-    `<span class="who">${icon(r.id, 28)}${esc(r.name)}</span><span class="val">${value}</span></a>`;
-  const tiles = [tile('가장 많이 찾은 곳', most, `${most.rank}위 · 관심도 ${most.index.toFixed(1)}`)];
-  if (up && up.change > 0) tiles.push(tile('가장 많이 늘어난 곳', up, `${up.rank}위 · <span class="up">4주 전보다 +${up.change}%</span>`));
-  if (down && down.change < 0) tiles.push(tile('가장 많이 줄어든 곳', down, `${down.rank}위 · <span class="down">4주 전보다 ${down.change}%</span>`));
-  return `<div class="tiles">${tiles.join('')}</div>`;
+  const link = (r) => `<a href="${BASE}/w/${r.id}/">${esc(r.name)}</a>`;
+  const lines = [`가장 많이 찾은 곳: ${link(most)}`];
+  if (up && up.change > 0) lines.push(`가장 많이 늘어난 곳: ${link(up)} <span class="up">+${up.change}%</span>`);
+  if (down && down.change < 0) lines.push(`가장 많이 줄어든 곳: ${link(down)} <span class="down">${down.change}%</span>`);
+  return `<div class="box"><b>이번 주 한눈에</b><ul class="plain">${lines.map((l) => `<li>${l}</li>`).join('')}</ul></div>`;
 }
 
 // 업체 쪽에 넣는 12주 막대 그림
@@ -169,8 +168,7 @@ await emit('/', page({
     itemListElement: latest.rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.name, url: `${SITE}/w/${r.id}/` })),
   })}</script>`,
   body: `<h1>${latest.label} 웹하드 순위</h1>
-<p class="lead">구글에서 업체 이름을 얼마나 찾는지로 매긴 웹하드 ${latest.rows.length}곳의 순위입니다.</p>
-<p class="chips"><span>집계일 <b>${dot(latest.week)} (월)</b></span><span>다음 갱신 <b>${dot(addDays(latest.week, 7))} (월)</b></span><span>자료 <b>구글 트렌드</b></span></p>
+<p class="stamp">집계일 ${dot(latest.week)} (월) · 다음 갱신 ${dot(addDays(latest.week, 7))} (월)</p>
 ${highlights(latest)}
 ${table(latest)}
 ${notes(latest)}
