@@ -68,12 +68,12 @@ function spark(r) {
 }
 
 function table(w) {
-  const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td><span class="rk">${r.rank}</span></td><td>${moveCell(r.move)}</td>` +
+  const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td class="c-rk"><span class="rk">${r.rank}</span></td><td class="c-mv">${moveCell(r.move)}</td>` +
     `<td class="name"><a href="${BASE}/w/${r.id}/">${icon(r.id, 28)}${esc(r.name)}</a></td>` +
     `<td class="score">${r.total.toFixed(1)}</td><td class="num mid">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
-    `<td class="num">${changeCell(r)}</td><td class="num mid">${siteCell(r)}</td><td class="wide">${spark(r)}</td>` +
-    `<td><a class="out" href="${esc(home[r.id])}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">바로가기</a></td></tr>`).join('\n');
-  return `<table>
+    `<td class="num c-ch"><span class="lb">4주 전 대비 </span>${changeCell(r)}</td><td class="num mid">${siteCell(r)}</td><td class="wide">${spark(r)}</td>` +
+    `<td class="c-out"><a class="out" href="${esc(home[r.id])}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">바로가기</a></td></tr>`).join('\n');
+  return `<table class="rank">
 <caption class="vh">${w.label} 웹하드 순위</caption>
 <tr><th scope="col">순위</th><th scope="col">변동</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col">4주 전 대비</th><th scope="col" class="mid">접속 규모</th><th scope="col" class="wide">12주 흐름</th><th scope="col">홈페이지</th></tr>
 ${body}
@@ -120,7 +120,8 @@ function page({ path, title, desc, body, extra }) {
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index, follow">${path === '/' && site.naverVerify ? `\n<meta name="naver-site-verification" content="${esc(site.naverVerify)}">` : ''}
@@ -142,7 +143,7 @@ function page({ path, title, desc, body, extra }) {
 <div id="menu">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : to === '/week/' ? /^\/(week|month|year)\//.test(path) : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</div>
 ${body}
 <div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
-<p>자료: 구글 트렌드·네이버 데이터랩 검색 추이, Tranco 사이트 순위. 자료의 양이나 내용은 평가하지 않고, 돈을 받고 순위를 바꾸지 않습니다.</p>
+<p>자료: 구글 트렌드 · 네이버 데이터랩 · Tranco</p>
 <p><a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
 </div>
 </body>
@@ -150,13 +151,7 @@ ${body}
 `;
 }
 
-const notes = (w) => `<ul class="note">
-<li>점수는 70점에서 100점 사이로 매깁니다. 검색 관심도, 최근 추세, 접속 규모를 함께 봅니다. <a href="${BASE}/about/">자세히 보기</a></li>
-<li>검색 관심도는 구글과 네이버에서 업체 이름을 찾은 정도를 합친 값입니다. 최근 4주 기준이고, 가장 많이 찾은 곳이 100입니다.</li>
-<li>4주 전 대비는 최근 4주와 그 앞 4주를 견준 값입니다. 업체 이름을 누르면 12주 기록이 나옵니다.</li>
-<li>접속 규모는 전 세계 사이트를 접속이 많은 순으로 줄 세운 Tranco 목록에서 그 업체 주소가 몇 위인지입니다.</li>
-<li>${w.first ? '첫 집계라서 변동은 다음 주부터 표시됩니다.' : '변동은 바로 앞 주 순위와 견준 값입니다.'}</li>
-</ul>`;
+const notes = (w) => `<p class="note2">검색 관심도, 최근 추세, 접속 규모를 합쳐 70~100점으로 매깁니다.${w.first ? ' 첫 집계라 변동은 다음 주부터 표시됩니다.' : ''} <a href="${BASE}/about/">자세히 보기</a></p>`;
 
 const out = new URL('_site/', root);
 await rm(out, { recursive: true, force: true });
@@ -179,7 +174,7 @@ await emit('/', page({
     itemListElement: latest.rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.name, url: `${SITE}/w/${r.id}/` })),
   })}</script>`,
   body: `<h1>${latest.label} 웹하드 순위</h1>
-<p class="stamp">집계일 ${dot(latest.week)} (월) · 다음 갱신 ${dot(addDays(latest.week, 7))} (월)</p>
+<p class="stamp">${dot(latest.week)} 집계 · 다음 갱신 ${dot(addDays(latest.week, 7)).slice(5)}</p>
 ${highlights(latest)}
 ${table(latest)}
 ${notes(latest)}
@@ -228,11 +223,11 @@ for (const r of latest.rows) {
 <div><span class="k">접속 규모 (전 세계 사이트 순위)</span><span><b>${siteCell(r)}</b></span></div>
 </div>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener">${esc(r.name)} 홈페이지 바로가기</a>
-<h2>원자료 직접 확인하기</h2>
-<p class="stamp">위 숫자는 아래 세 곳에서 "${esc(r.name)}"${v.domain ? ` 또는 ${esc(v.domain)}` : ''}(으)로 찾으면 누구나 같은 값을 볼 수 있습니다.</p>
+<h2>원자료 확인</h2>
+<p class="stamp">"${esc(r.name)}"${v.domain ? ` 또는 ${esc(v.domain)}` : ''}(으)로 찾으면 같은 값이 나옵니다.</p>
 <p class="more"><a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드</a><a href="https://datalab.naver.com/keyword/trendSearch.naver" rel="nofollow noopener">네이버 데이터랩</a><a href="https://tranco-list.eu/" rel="nofollow noopener">Tranco</a></p>
 ${r.bars.length ? `<h2>최근 12주 구글 검색 흐름</h2>
-<p class="stamp">구글에서 가장 많이 찾은 업체의 최근 4주 평균을 100으로 둔 값입니다. 주별 값은 아래 표에 있습니다. <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드에서 직접 확인하기</a></p>
+<p class="stamp">구글 검색 1위 업체의 최근 4주 평균이 100입니다.</p>
 ${chart(r, latest.week)}
 <div class="scroll"><table class="small">
 <caption class="vh">${esc(r.name)} 주별 검색 관심도</caption>
@@ -330,13 +325,14 @@ await emit('/week/', page({
   title: `지난 웹하드 순위 모음 - ${site.name}`,
   desc: `${site.name}가 매주 기록한 웹하드 순위를 해와 달별로 묶어 모았습니다.`,
   body: `<h1>지난 순위</h1>
-<p class="stamp">매주 월요일 순위를 해와 달별로 묶었습니다. 달마다, 해마다 정리한 표도 있습니다.</p>
+<p class="stamp">달을 누르면 주차별 순위가 펼쳐집니다.</p>
 ${yearKeys.length > 1 ? `<p class="jump">${yearKeys.map((y) => `<a href="#y${y}">${y}년</a>`).join('')}</p>` : ''}
 ${yearKeys.map((year, yi) => {
     const months = [...groupBy(years.get(year), (w) => w.month)].reverse();
-    const inner = months.map(([month, list]) => `<div class="kv"><b class="t">${month}월 <a href="${BASE}/month/${year}-${pad(month)}/">월간 정리</a></b>
+    const inner = months.map(([month, list], mi) => `<details class="kv mon"${yi === 0 && mi === 0 ? ' open' : ''}><summary class="t">${month}월 <span>${list.length}주 · 1위 ${esc(list.at(-1).rows[0].name)}</span></summary>
 ${list.slice().reverse().map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.nth}주차</a><span class="k">${w.rows.slice(0, 3).map((r) => `${r.rank}위 ${esc(r.name)}`).join(' · ')}</span></div>`).join('\n')}
-</div>`).join('\n');
+<div class="all"><a href="${BASE}/month/${year}-${pad(month)}/">${month}월 정리 보기</a></div>
+</details>`).join('\n');
     return `<section class="yr" id="y${year}"><a class="yl" href="${BASE}/year/${year}/" aria-label="${year}년 연간 정리">연간 정리</a>
 <details${yi === 0 ? ' open' : ''}><summary>${year}년 <span>${years.get(year).length}주</span></summary>
 ${inner}

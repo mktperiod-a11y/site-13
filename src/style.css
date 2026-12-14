@@ -156,3 +156,56 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--navy); outline
 #wrap > p { margin: 6px 0; }
 /* 글자 하나만 다음 줄로 떨어지지 않게: 낱말 단위로 줄을 바꾸고 마지막 줄을 고르게 */
 p, li, .kv div span { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+
+/* 달 접기 */
+.kv.mon > summary.t { padding: 11px 14px; margin: 0; min-height: 0; font-size: 14px; align-items: center; justify-content: flex-start; }
+.kv.mon > summary.t span { margin-left: auto; }
+.kv.mon:not([open]) > summary.t { background: #fff; }
+.kv .all { justify-content: flex-end; }
+.kv .all a, .kv .all a:visited { font-size: 13px; font-weight: 600; color: var(--navy); }
+.kv .all a:after { content: " ›"; }
+.yr details + details, .yr .kv.mon { margin-bottom: 8px; }
+.c-ch .lb { display: none; }
+a, summary, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+/* 휴대폰: 앱처럼 위는 붙는 머리, 아래는 탭, 순위는 줄 목록 */
+@media (max-width: 520px) {
+  body { padding: 0 14px calc(64px + env(safe-area-inset-bottom)); }
+  #top { position: sticky; top: 0; z-index: 20; margin: 0 -14px; padding: 10px 14px; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); flex-wrap: nowrap; }
+  #top .mark { width: 26px; height: 26px; }
+  #top b { font-size: 18px; }
+  #top span { display: none; }
+  #menu { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; gap: 0; background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+  #menu a { flex: 1; text-align: center; padding: 15px 4px 14px; font-size: 14px; border-bottom: 0; border-top: 2px solid transparent; margin: -1px 0 0; }
+  #menu a.on { border-top-color: var(--navy); }
+  #menu a:active { background: var(--tint); }
+  h1 { font-size: 20px; margin-top: 18px; }
+  h2 { margin-top: 28px; padding-top: 16px; }
+  #foot { margin-top: 28px; padding-bottom: 12px; }
+
+  table.rank, table.rank tbody { display: block; }
+  table.rank tr:first-child { display: none; }
+  table.rank tr { position: relative; display: grid; grid-template-columns: 34px auto 1fr auto auto; grid-template-areas: "rk name name score out" "rk mv ch score out"; align-items: center; column-gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  table.rank td { border: 0; padding: 0; }
+  table.rank .c-rk { grid-area: rk; text-align: center; font-size: 16px; }
+  table.rank td.name { grid-area: name; font-size: 16px; }
+  table.rank .c-mv { grid-area: mv; padding-left: 34px; font-size: 12px; text-align: left; }
+  table.rank .c-mv .dim { display: none; }
+  table.rank .c-ch { grid-area: ch; text-align: left; font-size: 12px; color: var(--sub); }
+  table.rank .c-ch .lb { display: inline; }
+  table.rank .c-ch { margin-left: -8px; }
+  table.rank .c-mv .up, table.rank .c-mv .down, table.rank .c-mv .new { margin-right: 6px; }
+  table.rank td.score { grid-area: score; font-size: 18px; padding-right: 4px; }
+  table.rank .c-out { grid-area: out; position: relative; z-index: 2; }
+  table.rank .ic { width: 28px; height: 28px; }
+  table.rank td.name a { position: static; }
+  table.rank td.name a:before { inset: 0; }
+  table.rank tr:active { background: var(--tint); }
+  tr:hover td { background: none; }
+  .out { padding: 10px 9px; font-size: 13px; border-radius: 8px; }
+  .go { display: block; text-align: center; padding: 13px; border-radius: 10px; background: var(--navy); color: #fff !important; }
+  .kv { border-radius: 12px; }
+  .kv div { padding: 12px 14px; }
+  .kv div:active { background: var(--tint); }
+  .more a { padding: 10px 16px; }
+}
