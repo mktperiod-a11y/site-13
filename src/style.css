@@ -1,0 +1,32 @@
+body { margin: 0; padding: 10px; background: #fff; color: #222; font: 13px/1.6 Gulim, "굴림", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+#wrap { max-width: 760px; margin: 0 auto; }
+a { color: #00c; }
+a:visited { color: #609; }
+#top { border-bottom: 2px solid #336; padding-bottom: 6px; }
+#top b { font-size: 20px; letter-spacing: -1px; }
+#top b a { color: #113; text-decoration: none; }
+#top span { color: #666; margin-left: 6px; }
+#menu { background: #eef; border: 1px solid #ccd; padding: 4px 8px; margin: 8px 0 14px; }
+#menu a { margin-right: 12px; }
+h1 { font-size: 16px; margin: 0 0 2px; }
+h1:before { content: "■ "; color: #336; }
+h2 { font-size: 14px; margin: 22px 0 6px; border-left: 4px solid #336; padding-left: 6px; }
+.stamp { color: #666; margin: 0 0 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: center; }
+th { background: #dde3ee; font-weight: bold; white-space: nowrap; }
+td.name { text-align: left; font-weight: bold; }
+td.num { text-align: right; }
+tr.top td { background: #fffbe0; }
+.up { color: #c00; }
+.down { color: #05c; }
+.new { color: #080; font-size: 11px; }
+.dim { color: #888; }
+.note { color: #555; font-size: 12px; margin: 6px 0 0; padding-left: 16px; }
+ul.plain { padding-left: 18px; margin: 4px 0; }
+#foot { border-top: 1px solid #bbb; margin-top: 26px; padding-top: 8px; color: #666; font-size: 12px; }
+@media (max-width: 520px) {
+  .wide { display: none; }
+  th, td { padding: 4px 3px; }
+  #top span { display: block; margin: 0; }
+}

@@ -1,0 +1,121 @@
+[
+ {
+  "id": "ondisk",
+  "name": "온디스크",
+  "home": "https://new.ondisk.co.kr/",
+  "ios": "1536892993",
+  "play": "com.ondisk.mobile4v18M"
+ },
+ {
+  "id": "kdisk",
+  "name": "케이디스크",
+  "home": "https://kdisk.co.kr/",
+  "ios": "1492405942",
+  "play": "com.kdisk.mobileapp5"
+ },
+ {
+  "id": "filebogo",
+  "name": "파일보고",
+  "home": "https://www.filebogo.com/",
+  "ios": "6766728476",
+  "play": "com.winpeople.filebogo"
+ },
+ {
+  "id": "yesfile",
+  "name": "예스파일",
+  "home": "https://www.yesfile.com/",
+  "ios": "562793918",
+  "play": "com.mnt.aos.yesfile.shortcuts"
+ },
+ {
+  "id": "wedisk",
+  "name": "위디스크",
+  "home": "https://www.wedisk.co.kr/",
+  "ios": null,
+  "play": "com.WeGoGoGoGo"
+ },
+ {
+  "id": "filenori",
+  "name": "파일노리",
+  "home": "https://www.filenori.com/",
+  "ios": null,
+  "play": "com.FNoriShopGo"
+ },
+ {
+  "id": "filekuki",
+  "name": "파일쿠키",
+  "home": "https://www.filekuki.com/",
+  "ios": "6482294421",
+  "play": "com.filekukiv6"
+ },
+ {
+  "id": "filesun",
+  "name": "파일썬",
+  "home": "https://www.filesun.com/",
+  "ios": "1561087306",
+  "play": "com.is.filesun.version4"
+ },
+ {
+  "id": "filejo",
+  "name": "파일조",
+  "home": "https://www.filejo.com/main/",
+  "ios": "1207126155",
+  "play": "com.funbox.jlsco"
+ },
+ {
+  "id": "filemong",
+  "name": "파일몽",
+  "home": "https://filemong.com/",
+  "ios": null,
+  "play": "com.me.filemong"
+ },
+ {
+  "id": "filemaru",
+  "name": "파일마루",
+  "home": "https://www.filemaru.com/",
+  "ios": "1640598483",
+  "play": "com.mideak.fmav7"
+ },
+ {
+  "id": "ssadafile",
+  "name": "싸다파일",
+  "home": "https://ssadafile.com/",
+  "ios": "6468764687",
+  "play": "com.ssadafile.app.ssadafilev1"
+ },
+ {
+  "id": "filecity",
+  "name": "파일시티",
+  "home": "https://www.filecity.co.kr/",
+  "ios": "6514282151",
+  "play": "kr.co.filecity.filecity_mobile_flutter_google3"
+ },
+ {
+  "id": "todisk",
+  "name": "투디스크",
+  "home": "https://www.todisk.com/",
+  "ios": "1448149040",
+  "play": "com.todisk.aosdown"
+ },
+ {
+  "id": "filestar",
+  "name": "파일스타",
+  "home": "https://filestar.co.kr/",
+  "ios": null,
+  "play": "com.me.filestar2"
+ },
+ {
+  "id": "geniefile",
+  "name": "지니파일",
+  "home": "https://geniefile.com/",
+  "ios": null,
+  "play": "com.geniefilev2"
+ },
+ {
+  "id": "bigfile",
+  "name": "빅파일",
+  "home": "https://www.bigfile.co.kr/",
+  "ios": "1577712260",
+  "play": "kr.service.bigplay"
+ }
+]
