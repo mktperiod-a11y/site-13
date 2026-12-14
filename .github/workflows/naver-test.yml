@@ -1,0 +1,19 @@
+name: 네이버 수집 시험
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/naver.mjs --dry
+        env:
+          NAVER_DEBUG: '1'
