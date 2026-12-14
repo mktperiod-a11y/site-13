@@ -116,6 +116,7 @@
   "name": "빅파일",
   "home": "https://www.bigfile.co.kr/",
   "ios": "1577712260",
-  "play": "kr.service.bigplay"
+  "play": "kr.service.bigplay",
+  "iconFrom": "ios"
  }
 ]
