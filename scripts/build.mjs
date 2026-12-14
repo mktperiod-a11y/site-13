@@ -185,10 +185,10 @@ ${table(latest)}
 ${notes(latest)}
 <h2>이 순위의 원칙</h2>
 <div class="kv"><b class="t">누구나 확인할 수 있게 <a href="${BASE}/about/">순위 매기는 법</a></b>
-<div><span class="k">자료</span><span>구글 트렌드 · 네이버 데이터랩 · Tranco, 공개 자료 세 곳</span></div>
-<div><span class="k">집계</span><span>매주 월요일 자동으로, 손으로 고치지 않음</span></div>
-<div><span class="k">대가</span><span>돈을 받고 순위를 바꾸지 않음</span></div>
-<div><span class="k">기록</span><span>지난 ${weeks.length}주 순위를 지우지 않고 모두 공개</span></div>
+<div><span class="k">자료</span><span>구글 트렌드 · 네이버 데이터랩 · Tranco 공개 자료</span></div>
+<div><span class="k">집계</span><span>매주 월요일 자동 집계, 임의 조정 없음</span></div>
+<div><span class="k">대가</span><span>광고·협찬에 따른 순위 변경 없음</span></div>
+<div><span class="k">기록</span><span>지난 ${weeks.length}주 순위 전체 공개</span></div>
 </div>
 <h2>지난 순위</h2>
 <div class="kv"><b class="t">최근 기록 <a href="${BASE}/week/">전체 보기</a></b>
@@ -398,8 +398,8 @@ await emit('/about/', page({
 <p>구글 트렌드, 네이버 데이터랩, Tranco 세 곳 모두 가입 없이 누구나 볼 수 있는 자료입니다. 우리만 아는 숫자나 업체가 건넨 숫자는 쓰지 않습니다.</p></div>
 <div class="rule"><div class="head"><b>누구나 다시 확인할 수 있습니다</b></div>
 <p>업체별 쪽마다 원자료로 가는 링크가 있습니다. 같은 이름으로 찾으면 같은 값이 나옵니다.</p></div>
-<div class="rule"><div class="head"><b>손으로 고치지 않습니다</b></div>
-<p>매주 월요일 아침에 프로그램이 자료를 받아 같은 방법으로 계산합니다. 특정 업체의 순위를 사람이 올리거나 내리지 않습니다.</p></div>
+<div class="rule"><div class="head"><b>임의로 조정하지 않습니다</b></div>
+<p>매주 월요일 아침에 프로그램이 자료를 받아 같은 방법으로 계산합니다. 집계가 끝난 순위를 따로 올리거나 내리지 않습니다.</p></div>
 <div class="rule"><div class="head"><b>돈을 받지 않습니다</b></div>
 <p>돈이나 대가를 받고 순위를 바꾸지 않습니다. 모든 업체에 같은 기준을 씁니다.</p></div>
 <div class="rule"><div class="head"><b>지난 기록을 지우지 않습니다</b></div>
