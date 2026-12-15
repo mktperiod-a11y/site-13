@@ -262,3 +262,4 @@ h2 .chip { float: right; font-size: 13px; font-weight: normal; color: var(--sub)
   table.rank tr:hover .out, table.rank .out:hover, table.rank .out:focus-visible { color: var(--navy); background: none; }
 }
 .kv .k b { font-weight: 700; }
+.more.near { margin-top: 14px; }

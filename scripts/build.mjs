@@ -116,8 +116,17 @@ ${ticks}
 </svg>`;
 }
 
+const ld = (o) => `\n<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...o })}</script>`;
+const SECTION = { week: ['지난 순위', '/week/'], month: ['지난 순위', '/week/'], year: ['지난 순위', '/week/'] };
 function page({ path, title, desc, body, extra }) {
   const url = SITE + path;
+  // 현재 위치(홈 > 묶음 > 이 페이지)를 검색엔진에 알린다.
+  const h1 = (body.match(/<h1>([\s\S]*?)<\/h1>/) || [, ''])[1].replace(/<[^>]+>/g, '').trim();
+  const seg = path.split('/').filter(Boolean);
+  const trail = [[site.name, '/']];
+  if (seg.length > 1 && SECTION[seg[0]]) trail.push(SECTION[seg[0]]);
+  if (seg.length && h1 && path !== '/404.html') trail.push([h1, path]);
+  const crumbs = trail.length > 1 ? ld({ '@type': 'BreadcrumbList', itemListElement: trail.map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + to })) }) : '';
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -126,7 +135,7 @@ function page({ path, title, desc, body, extra }) {
 <meta name="theme-color" content="#ffffff">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="robots" content="index, follow">${path === '/' && site.naverVerify ? `\n<meta name="naver-site-verification" content="${esc(site.naverVerify)}">` : ''}
+<meta name="robots" content="index, follow, max-image-preview:large">${path === '/' && site.naverVerify ? `\n<meta name="naver-site-verification" content="${esc(site.naverVerify)}">` : ''}
 <link rel="canonical" href="${url}">
 <link rel="alternate" type="application/rss+xml" title="${esc(site.name)}" href="${SITE}/rss.xml">
 <meta property="og:type" content="website">
@@ -136,18 +145,23 @@ function page({ path, title, desc, body, extra }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="${BASE}/favicon.svg">
-<link rel="stylesheet" href="${BASE}/style.css">${extra || ''}
+<link rel="stylesheet" href="${BASE}/style.css">${extra || ''}${crumbs}
 </head>
 <body>
 <div id="wrap">
-<div id="top"><img class="mark" src="${BASE}/favicon.svg" alt="" width="30" height="30"><b><a href="${BASE}/">${esc(site.name)}</a></b><span>${esc(site.slogan)}</span></div>
-<div id="menu">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : to === '/week/' ? /^\/(week|month|year)\//.test(path) : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</div>
+<header id="top"><img class="mark" src="${BASE}/favicon.svg" alt="" width="30" height="30"><b><a href="${BASE}/">${esc(site.name)}</a></b><span>${esc(site.slogan)}</span></header>
+<nav id="menu" aria-label="주 메뉴">${[['/', '이번 주 순위'], ['/week/', '지난 순위'], ['/about/', '순위 매기는 법']].map(([to, label]) => `<a href="${BASE}${to}"${(to === '/' ? path === '/' || path.startsWith('/w/') : to === '/week/' ? /^\/(week|month|year)\//.test(path) : path.startsWith(to)) ? ' class="on"' : ''}>${label}</a>`).join('')}</nav>
+<main>
 ${body}
-<div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
+</main>
+<footer id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
 <p>자료: 구글 트렌드 · 네이버 데이터랩 · Tranco</p>
 <p><a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}
-<p>ⓒ ${esc(site.name)} · 무단 전재 및 재배포 금지</p></div>
+<p>ⓒ ${esc(site.name)} · 무단 전재 및 재배포 금지</p></footer>
 </div>
 </body>
 </html>
@@ -170,12 +184,11 @@ async function emit(path, html) {
 const top3 = latest.rows.slice(0, 3).map((r) => r.name).join(', ');
 await emit('/', page({
   path: '/',
-  title: `${site.name} - 웹하드 순위 (${latest.label})`,
-  desc: `${site.name}는 웹하드 ${latest.rows.length}곳의 순위를 매주 월요일에 새로 매깁니다. ${latest.label} 1~3위는 ${top3}입니다.`,
-  extra: `\n<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org', '@type': 'ItemList', name: `${latest.label} 웹하드 순위`,
-    itemListElement: latest.rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.name, url: `${SITE}/w/${r.id}/` })),
-  })}</script>`,
+  title: `웹하드 순위 ${latest.label} | ${site.name}`,
+  desc: `${latest.label} 웹하드 순위. 검색 관심도와 접속 규모 같은 공개 자료로 ${latest.rows.length}곳을 매주 월요일 다시 매깁니다. 이번 주 1~3위는 ${top3}.`,
+  extra: ld({ '@type': 'WebSite', name: site.name, alternateName: '100suh', url: SITE + '/', inLanguage: 'ko', description: site.slogan }) +
+    ld({ '@type': 'ItemList', name: `${latest.label} 웹하드 순위`, numberOfItems: latest.rows.length,
+      itemListElement: latest.rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.name, url: `${SITE}/w/${r.id}/` })) }),
   body: `<h1>${latest.label} 웹하드 순위</h1>
 <p class="stamp">${dot(latest.week)} 집계 · 다음 갱신 ${dot(addDays(latest.week, 7)).slice(5)}</p>
 ${highlights(latest)}
@@ -199,6 +212,8 @@ for (const w of weeks) {
     path: `/week/${w.week}/`,
     title: `${w.label} 웹하드 순위 - ${site.name}`,
     desc: `${w.label} 웹하드 순위 기록입니다. 1위 ${w.rows[0].name}, 2위 ${w.rows[1].name}, 3위 ${w.rows[2].name}.`,
+    extra: ld({ '@type': 'ItemList', name: `${w.label} 웹하드 순위`, numberOfItems: w.rows.length,
+      itemListElement: w.rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.name, url: `${SITE}/w/${r.id}/` })) }),
     body: `<h1>${w.label} 웹하드 순위</h1>
 <p class="stamp">집계일 ${dot(w.week)} (월) <a href="${BASE}/month/${w.year}-${String(w.month).padStart(2, '0')}/">${w.year}년 ${w.month}월 정리 보기</a></p>
 ${table(w)}
@@ -211,7 +226,7 @@ for (const r of latest.rows) {
   const past = weeks.slice().reverse().map((w) => ({ w, row: w.rows.find((x) => x.id === r.id) })).filter((x) => x.row).slice(0, 12);
   await emit(`/w/${r.id}/`, page({
     path: `/w/${r.id}/`,
-    title: `${r.name} 순위와 검색 관심도 - ${site.name}`,
+    title: `${r.name} 순위 ${r.rank}위 · ${latest.label} | ${site.name}`,
     desc: `${r.name}는 ${latest.label} 웹하드 순위 ${latest.rows.length}곳 중 ${r.rank}위입니다. 점수 ${r.total.toFixed(1)}점, 검색 관심도 ${r.index == null ? '확인 안 됨' : idx(r.index)}.`,
     body: `<div class="hero">${icon(r.id, 56)}<div><h1>${esc(r.name)}</h1>
 <p class="stamp">${latest.label} · ${latest.rows.length}곳 중 ${r.rank}위</p></div>
@@ -233,7 +248,8 @@ ${chart(r, latest.week, 80, 180, 'chart wid')}
 </table></div></details>` : ''}
 <h2>순위 흐름 <small>최근 ${past.length}주</small></h2>
 <div class="flow">${past.slice().reverse().map(({ w, row }) => `<a href="${BASE}/week/${w.week}/"${row.rank <= 3 ? ' class="hi"' : ''} aria-label="${w.label} ${row.rank}위, ${row.total.toFixed(1)}점"><span>${w.month}월 ${w.nth}주</span><b>${row.rank}위</b><em>${row.total.toFixed(1)}</em></a>`).join('')}</div>
-<p class="src">원자료 확인 <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드</a><a href="https://datalab.naver.com/keyword/trendSearch.naver" rel="nofollow noopener">네이버 데이터랩</a><a href="https://tranco-list.eu/" rel="nofollow noopener">Tranco</a></p>`,
+<p class="src">원자료 확인 <a href="https://trends.google.com/trends/explore?date=today%203-m&amp;geo=KR&amp;q=${encodeURIComponent(r.name)}" rel="nofollow noopener">구글 트렌드</a><a href="https://datalab.naver.com/keyword/trendSearch.naver" rel="nofollow noopener">네이버 데이터랩</a><a href="https://tranco-list.eu/" rel="nofollow noopener">Tranco</a></p>
+<p class="more near">${[latest.rows[r.rank - 2], latest.rows[r.rank]].filter(Boolean).map((n) => `<a href="${BASE}/w/${n.id}/">${n.rank}위 ${esc(n.name)}</a>`).join('')}<a href="${BASE}/">전체 순위</a></p>`,
   }));
 }
 
@@ -318,6 +334,10 @@ await emit('/week/', page({
   path: '/week/',
   title: `지난 웹하드 순위 모음 - ${site.name}`,
   desc: `${site.name}가 매주 기록한 웹하드 순위를 해와 달별로 묶어 모았습니다.`,
+  extra: ld({ '@type': 'Dataset', name: '주간 웹하드 순위 기록', url: SITE + '/week/', inLanguage: 'ko', isAccessibleForFree: true,
+    description: `웹하드 ${latest.rows.length}곳의 순위를 매주 월요일에 기록한 자료입니다. 검색 관심도, 최근 추세, 접속 규모를 바탕으로 주마다 점수와 순위를 남깁니다.`,
+    temporalCoverage: `${weeks[0].week}/${latest.week}`, dateModified: latest.week,
+    variableMeasured: ['순위', '점수', '검색 관심도', '접속 규모'], creator: { '@type': 'Organization', name: site.name, url: SITE + '/' } }),
   body: `<h1>지난 순위</h1>
 <p class="stamp">달을 누르면 주차별 순위가 펼쳐집니다.</p>
 ${yearKeys.length > 1 ? `<p class="jump">${yearKeys.map((y) => `<a href="#y${y}">${y}년</a>`).join('')}</p>` : ''}
