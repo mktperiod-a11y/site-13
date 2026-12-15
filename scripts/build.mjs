@@ -188,7 +188,7 @@ ${notes(latest)}
 </div>
 <h2>지난 순위</h2>
 <div class="kv"><b class="t">최근 기록 <a href="${BASE}/week/">전체 보기</a></b>
-${weeks.slice().reverse().slice(0, 5).map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.label}</a><span class="k">${w.rows.slice(0, 3).map((r) => `${r.rank}위 ${esc(r.name)}`).join(' · ')}</span></div>`).join('\n')}
+${weeks.slice().reverse().slice(0, 5).map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.label}</a><span class="k">${w.rows.slice(0, 3).map((r) => `<b>${r.rank}위</b> ${esc(r.name)}`).join(' · ')}</span></div>`).join('\n')}
 </div>
 <p class="more"><a href="${BASE}/month/${latest.year}-${String(latest.month).padStart(2, '0')}/">${latest.month}월 정리</a><a href="${BASE}/year/${latest.year}/">${latest.year}년 정리</a></p>`,
 }));
@@ -323,7 +323,7 @@ ${yearKeys.length > 1 ? `<p class="jump">${yearKeys.map((y) => `<a href="#y${y}"
 ${yearKeys.map((year, yi) => {
     const months = [...groupBy(years.get(year), (w) => w.month)].reverse();
     const inner = months.map(([month, list], mi) => `<details class="kv mon"${yi === 0 && mi === 0 ? ' open' : ''}><summary class="t">${month}월 <span>${list.length}주 · 1위 ${esc(list.at(-1).rows[0].name)}</span></summary>
-${list.slice().reverse().map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.nth}주차</a><span class="k">${w.rows.slice(0, 3).map((r) => `${r.rank}위 ${esc(r.name)}`).join(' · ')}</span></div>`).join('\n')}
+${list.slice().reverse().map((w) => `<div><a href="${BASE}/week/${w.week}/">${w.nth}주차</a><span class="k">${w.rows.slice(0, 3).map((r) => `<b>${r.rank}위</b> ${esc(r.name)}`).join(' · ')}</span></div>`).join('\n')}
 <div class="all"><a href="${BASE}/month/${year}-${pad(month)}/">${month}월 정리 보기</a></div>
 </details>`).join('\n');
     return `<section class="yr" id="y${year}"><a class="yl" href="${BASE}/year/${year}/" aria-label="${year}년 연간 정리">연간 정리</a>
