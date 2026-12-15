@@ -146,7 +146,8 @@ function page({ path, title, desc, body, extra }) {
 ${body}
 <div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
 <p>자료: 구글 트렌드 · 네이버 데이터랩 · Tranco</p>
-<p><a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}</div>
+<p><a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}
+<p>ⓒ ${new Date().getFullYear()} ${esc(site.name)} · 무단 전재 및 재배포 금지</p></div>
 </div>
 </body>
 </html>
@@ -158,7 +159,7 @@ const notes = (w) => `<p class="note2">검색 관심도, 최근 추세, 접속 �
 const out = new URL('_site/', root);
 await rm(out, { recursive: true, force: true });
 const pages = [];
-const TERMS_DATE = '2026-12-14';   // 이용약관 시행일. 약관을 고치면 함께 바꾼다.
+const TERMS_DATE = '2026-12-15';   // 이용약관 시행일. 약관을 고치면 함께 바꾼다.
 async function emit(path, html) {
   const dir = new URL('.' + path, out);
   await mkdir(dir, { recursive: true });
@@ -362,8 +363,11 @@ await emit('/terms/', page({
 <p>사이트에 나오는 업체 이름과 아이콘은 각 권리자의 것이며, 어느 업체인지 알리려는 목적으로만 씁니다. 사이트는 이들 업체와 제휴하거나 보증받은 관계가 아닙니다.</p>
 <h2>6. 사이트 내용의 이용</h2>
 <ul class="plain">
-<li>사이트의 순위표와 글은 출처(${esc(site.name)})를 밝히면 인용할 수 있습니다.</li>
-<li>내용을 바꾸어 사이트가 말한 것처럼 퍼뜨리거나, 사이트 운영을 방해할 만큼 자동으로 대량 수집하는 일은 삼가 주세요.</li>
+<li>사이트의 순위표, 점수, 글, 화면 구성에 대한 권리는 ${esc(site.name)}에 있습니다.</li>
+<li>사이트의 허락 없이 내용을 복제, 전재, 재배포하거나 영리 목적으로 이용할 수 없습니다.</li>
+<li>순위와 점수 자료를 모아 비슷한 순위 서비스를 만들거나 운영하는 데 쓸 수 없습니다.</li>
+<li>프로그램을 이용한 자동 수집과 인공지능 학습용 수집은 허용하지 않습니다. 검색엔진의 통상적인 수집은 예외입니다.</li>
+<li>출처(${esc(site.name)})와 해당 주차를 밝힌 짧은 인용은 할 수 있습니다. 내용을 바꾸어 사이트가 말한 것처럼 퍼뜨려서는 안 됩니다.</li>
 </ul>
 <h2>7. 정정과 삭제 요청</h2>
 <p>틀린 내용이 있거나 업체 정보의 정정, 삭제를 원하면 ${site.contact ? `${esc(site.contact)} 로 ` : ''}알려 주세요. 확인한 뒤 다음 집계에 반영합니다.</p>
@@ -424,7 +428,7 @@ for (const f of ['style.css', 'favicon.svg', 'og.png']) {
   await copyFile(new URL('src/' + f, root), new URL(f, out)).catch(() => {});
 }
 
-await writeFile(new URL('robots.txt', out), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+await writeFile(new URL('robots.txt', out), `${['GPTBot','ChatGPT-User','OAI-SearchBot','ClaudeBot','anthropic-ai','Claude-Web','CCBot','Google-Extended','PerplexityBot','Bytespider','Amazonbot','Applebot-Extended','meta-externalagent','cohere-ai','Diffbot'].map((b) => `User-agent: ${b}\nDisallow: /\n`).join('\n')}\nUser-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 await writeFile(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map((p) => `<url><loc>${SITE}${p}</loc><lastmod>${p.startsWith('/week/2') ? p.slice(6, 16) : latest.week}</lastmod></url>`).join('\n')}
