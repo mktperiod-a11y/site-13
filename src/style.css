@@ -253,3 +253,5 @@ h2 .chip { float: right; font-size: 13px; font-weight: normal; color: var(--sub)
   .flow { grid-template-columns: repeat(4, 1fr); }
   .src a { padding: 8px 13px; }
 }
+.chart.wid { display: none; }
+@media (min-width: 900px) { .chart.nar { display: none; } .chart.wid { display: block; max-width: none; } }

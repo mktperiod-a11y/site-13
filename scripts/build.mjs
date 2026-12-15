@@ -94,18 +94,18 @@ function highlights(w) {
 }
 
 // 업체 쪽에 넣는 12주 막대 그림
-function chart(r, weekDate) {
+function chart(r, weekDate, S = 40, H = 120, cls = 'chart') {
   const max = Math.max(...r.bars, 1);
   const top = Math.ceil(max / 10) * 10;
-  const H = 120, W = 12 * 40;
+  const W = 12 * S, bw = Math.round(S * 0.6), off = Math.round((S - bw) / 2);
   const label = (k) => { const d = addDays(weekDate, -7 * (11 - k) - 1); return `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`; };
   const bars = r.bars.map((v, i) => {
     const h = Math.max(1, Math.round((v / top) * H));
-    return `<g><title>${label(i)}까지 한 주: ${v.toFixed(1)}</title><rect class="hit" x="${40 + i * 40}" y="10" width="40" height="${H}"/>` +
-      `<rect class="bar" x="${48 + i * 40}" y="${10 + H - h}" width="24" height="${h}"/></g>`;
+    return `<g><title>${label(i)}까지 한 주: ${v.toFixed(1)}</title><rect class="hit" x="${40 + i * S}" y="10" width="${S}" height="${H}"/>` +
+      `<rect class="bar" x="${40 + off + i * S}" y="${10 + H - h}" width="${bw}" height="${h}"/></g>`;
   }).join('');
-  const ticks = [0, 3, 6, 9, 11].map((i) => `<text x="${60 + i * 40}" y="${H + 26}" text-anchor="middle">${label(i)}</text>`).join('');
-  return `<svg class="chart" viewBox="0 0 ${W + 50} ${H + 34}" role="img" aria-label="${esc(r.name)} 최근 12주 검색 관심도">
+  const ticks = [0, 3, 6, 9, 11].map((i) => `<text x="${40 + S / 2 + i * S}" y="${H + 26}" text-anchor="middle">${label(i)}</text>`).join('');
+  return `<svg class="${cls}" viewBox="0 0 ${W + 50} ${H + 34}" role="img" aria-label="${esc(r.name)} 최근 12주 검색 관심도">
 <line class="grid" x1="40" y1="10" x2="${W + 40}" y2="10"/><line class="grid" x1="40" y1="${10 + H / 2}" x2="${W + 40}" y2="${10 + H / 2}"/>
 <text x="34" y="14" text-anchor="end">${top}</text><text x="34" y="${14 + H / 2}" text-anchor="end">${top / 2}</text><text x="34" y="${14 + H}" text-anchor="end">0</text>
 ${bars}
@@ -220,7 +220,8 @@ for (const r of latest.rows) {
 <div class="tile"><span>접속 규모</span><b>${siteCell(r)}</b><em>전 세계 사이트 순위</em></div>
 </div>
 ${r.bars.length ? `<h2>검색 흐름 <small>최근 12주 · 구글</small><span class="chip">4주 전 대비 ${changeCell(r)}</span></h2>
-${chart(r, latest.week)}
+${chart(r, latest.week, 40, 120, 'chart nar')}
+${chart(r, latest.week, 80, 180, 'chart wid')}
 <details class="fold"><summary>주별 값 보기</summary>
 <div class="scroll"><table class="small">
 <caption class="vh">${esc(r.name)} 주별 검색 관심도</caption>
