@@ -185,7 +185,7 @@ a, summary, button { -webkit-tap-highlight-color: transparent; touch-action: man
 
   table.rank, table.rank tbody { display: block; }
   table.rank tr:first-child { display: none; }
-  table.rank tr { position: relative; display: grid; grid-template-columns: 34px auto 1fr auto auto; grid-template-areas: "rk name name score out" "rk mv ch score out"; align-items: center; column-gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  table.rank tr { position: relative; display: grid; grid-template-columns: 34px auto 1fr auto auto; grid-template-areas: "rk name name score out" "rk ch ch score out"; align-items: center; column-gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--line); }
   table.rank td { border: 0; padding: 0; }
   table.rank .c-rk { grid-area: rk; text-align: center; font-size: 16px; }
   table.rank td.name { grid-area: name; font-size: 16px; }
@@ -193,7 +193,7 @@ a, summary, button { -webkit-tap-highlight-color: transparent; touch-action: man
   table.rank .c-mv .dim { display: none; }
   table.rank .c-ch { grid-area: ch; text-align: left; font-size: 12px; color: var(--sub); }
   table.rank .c-ch .lb { display: inline; }
-  table.rank .c-ch { margin-left: -8px; }
+  table.rank .c-ch { padding-left: 36px; }
   table.rank .c-mv .up, table.rank .c-mv .down, table.rank .c-mv .new { margin-right: 6px; }
   table.rank td.score { grid-area: score; font-size: 18px; padding-right: 4px; }
   table.rank .c-out { grid-area: out; position: relative; z-index: 2; }

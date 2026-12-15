@@ -42,6 +42,8 @@ function moveCell(m) {
   return m > 0 ? `<span class="up">▲${m}</span>` : `<span class="down">▼${-m}</span>`;
 }
 
+// 검색 관심도는 화면에서 70~100 범위로 보여 준다(점수와 같은 눈금).
+const idx = (v) => (70 + v * 0.3).toFixed(1);
 function changeCell(r) {
   if (r.index == null) return '확인 안 됨';
   if (r.few) return '<span class="dim">자료 적음</span>';
@@ -68,14 +70,14 @@ function spark(r) {
 }
 
 function table(w) {
-  const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td class="c-rk"><span class="rk">${r.rank}</span></td><td class="c-mv">${moveCell(r.move)}</td>` +
+  const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td class="c-rk"><span class="rk">${r.rank}</span></td>` +
     `<td class="name"><a href="${BASE}/w/${r.id}/">${icon(r.id, 28)}${esc(r.name)}</a></td>` +
-    `<td class="score">${r.total.toFixed(1)}</td><td class="num mid">${r.index == null ? '-' : r.index.toFixed(1)}${r.stale ? '*' : ''}</td>` +
+    `<td class="score">${r.total.toFixed(1)}</td><td class="num mid">${r.index == null ? '-' : idx(r.index)}${r.stale ? '*' : ''}</td>` +
     `<td class="num c-ch"><span class="lb">4주 전 대비 </span>${changeCell(r)}</td><td class="num mid">${siteCell(r)}</td><td class="wide">${spark(r)}</td>` +
     `<td class="c-out"><a class="out" href="${esc(home[r.id])}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">바로가기</a></td></tr>`).join('\n');
   return `<table class="rank">
 <caption class="vh">${w.label} 웹하드 순위</caption>
-<tr><th scope="col">순위</th><th scope="col">변동</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col">4주 전 대비</th><th scope="col" class="mid">접속 규모</th><th scope="col" class="wide">12주 흐름</th><th scope="col">홈페이지</th></tr>
+<tr><th scope="col">순위</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col">4주 전 대비</th><th scope="col" class="mid">접속 규모</th><th scope="col" class="wide">12주 흐름</th><th scope="col">홈페이지</th></tr>
 ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
@@ -151,7 +153,7 @@ ${body}
 `;
 }
 
-const notes = (w) => `<p class="note2">검색 관심도, 최근 추세, 접속 규모를 합쳐 70~100점으로 매깁니다.${w.first ? ' 첫 집계라 변동은 다음 주부터 표시됩니다.' : ''} <a href="${BASE}/about/">자세히 보기</a></p>`;
+const notes = (w) => `<p class="note2">검색 관심도, 최근 추세, 접속 규모를 합쳐 70~100점으로 매깁니다. <a href="${BASE}/about/">자세히 보기</a></p>`;
 
 const out = new URL('_site/', root);
 await rm(out, { recursive: true, force: true });
@@ -209,14 +211,14 @@ for (const r of latest.rows) {
   await emit(`/w/${r.id}/`, page({
     path: `/w/${r.id}/`,
     title: `${r.name} 순위와 검색 관심도 - ${site.name}`,
-    desc: `${r.name}는 ${latest.label} 웹하드 순위 ${latest.rows.length}곳 중 ${r.rank}위입니다. 점수 ${r.total.toFixed(1)}점, 검색 관심도 ${r.index == null ? '확인 안 됨' : r.index.toFixed(1)}.`,
+    desc: `${r.name}는 ${latest.label} 웹하드 순위 ${latest.rows.length}곳 중 ${r.rank}위입니다. 점수 ${r.total.toFixed(1)}점, 검색 관심도 ${r.index == null ? '확인 안 됨' : idx(r.index)}.`,
     body: `<div class="hero">${icon(r.id, 56)}<div><h1>${esc(r.name)}</h1>
 <p class="stamp">${latest.label} · ${latest.rows.length}곳 중 ${r.rank}위</p></div>
 <a class="go" href="${esc(v.home)}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">홈페이지 바로가기</a></div>
 <div class="tiles">
 <div class="tile on"><span>순위</span><b>${r.rank}위</b><em>지난주 대비 ${r.move === null ? '첫 집계' : r.move === 0 ? '변동 없음' : moveCell(r.move)}</em></div>
 <div class="tile"><span>점수</span><b>${r.total.toFixed(1)}</b><em>70~100점</em></div>
-<div class="tile"><span>검색 관심도</span><b>${r.index == null ? '-' : r.index.toFixed(1)}</b><em>${r.nIndex == null ? '가장 많이 검색된 곳이 100' : `구글 ${r.gIndex == null ? '-' : r.gIndex.toFixed(1)} · 네이버 ${r.nIndex.toFixed(1)}`}</em></div>
+<div class="tile"><span>검색 관심도</span><b>${r.index == null ? '-' : idx(r.index)}</b><em>${r.nIndex == null ? '가장 많이 검색된 곳이 100' : `구글 ${r.gIndex == null ? '-' : idx(r.gIndex)} · 네이버 ${idx(r.nIndex)}`}</em></div>
 <div class="tile"><span>접속 규모</span><b>${siteCell(r)}</b><em>전 세계 사이트 순위</em></div>
 </div>
 ${r.bars.length ? `<h2>검색 흐름 <small>최근 12주 · 구글</small><span class="chip">4주 전 대비 ${changeCell(r)}</span></h2>
@@ -387,7 +389,7 @@ await emit('/about/', page({
 <p class="note2">자료는 모두 가입 없이 볼 수 있는 공개 자료입니다. 업체 페이지마다 원자료 링크가 있습니다.</p>
 <h2>점수에 반영하는 항목</h2>
 <div class="rule"><div class="head"><b>검색 관심도</b></div>
-<p>최근 4주 동안 구글과 네이버에서 업체 이름을 얼마나 검색했는지 봅니다. 가장 많이 검색된 곳이 100입니다.</p></div>
+<p>최근 4주 동안 구글과 네이버에서 업체 이름을 얼마나 검색했는지 봅니다. 70~100 사이 값으로 나타내며, 가장 많이 검색된 곳이 100입니다.</p></div>
 <div class="rule"><div class="head"><b>최근 추세</b></div>
 <p>최근 4주와 그 전 4주를 비교해 검색이 늘었는지 줄었는지 봅니다. 검색량이 너무 적으면 "자료 적음"으로 표시합니다.</p></div>
 <div class="rule"><div class="head"><b>접속 규모</b></div>
