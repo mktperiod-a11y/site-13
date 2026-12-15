@@ -255,3 +255,9 @@ h2 .chip { float: right; font-size: 13px; font-weight: normal; color: var(--sub)
 }
 .chart.wid { display: none; }
 @media (min-width: 900px) { .chart.nar { display: none; } .chart.wid { display: block; max-width: none; } }
+@media (min-width: 521px) {
+  table.rank .c-out { width: 1%; white-space: nowrap; text-align: right; }
+  table.rank .out, table.rank .out:visited { border: 0; background: none; padding: 6px 4px; color: #8791a3; font-weight: 600; font-size: 13px; }
+  table.rank .out:after { content: " ↗"; }
+  table.rank tr:hover .out, table.rank .out:hover, table.rank .out:focus-visible { color: var(--navy); background: none; }
+}

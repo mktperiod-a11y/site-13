@@ -73,11 +73,11 @@ function table(w) {
   const body = w.rows.map((r) => `<tr${r.rank <= 3 ? ' class="top"' : ''}><td class="c-rk"><span class="rk">${r.rank}</span></td>` +
     `<td class="name"><a href="${BASE}/w/${r.id}/">${icon(r.id, 28)}${esc(r.name)}</a></td>` +
     `<td class="score">${r.total.toFixed(1)}</td><td class="num mid">${r.index == null ? '-' : idx(r.index)}${r.stale ? '*' : ''}</td>` +
-    `<td class="num c-ch"><span class="lb">4주 전 대비 </span>${changeCell(r)}</td><td class="num mid">${siteCell(r)}</td><td class="wide">${spark(r)}</td>` +
+    `<td class="num mid">${siteCell(r)}</td><td class="num c-ch"><span class="lb">4주 전 대비 </span>${changeCell(r)}</td><td class="wide">${spark(r)}</td>` +
     `<td class="c-out"><a class="out" href="${esc(home[r.id])}" rel="nofollow noopener" aria-label="${esc(r.name)} 홈페이지 바로가기">바로가기</a></td></tr>`).join('\n');
   return `<table class="rank">
 <caption class="vh">${w.label} 웹하드 순위</caption>
-<tr><th scope="col">순위</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col">4주 전 대비</th><th scope="col" class="mid">접속 규모</th><th scope="col" class="wide">12주 흐름</th><th scope="col">홈페이지</th></tr>
+<tr><th scope="col">순위</th><th scope="col">웹하드</th><th scope="col">점수</th><th scope="col" class="mid">검색 관심도</th><th scope="col" class="mid">접속 규모</th><th scope="col">4주 전 대비</th><th scope="col" class="wide">12주 흐름</th><th scope="col"><span class="vh">홈페이지</span></th></tr>
 ${body}
 </table>${w.rows.some((r) => r.stale) ? '\n<p class="note">* 이번 주에 새 값을 받지 못해 지난 주 값을 썼습니다.</p>' : ''}`;
 }
