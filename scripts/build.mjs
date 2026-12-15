@@ -147,7 +147,7 @@ ${body}
 <div id="foot"><p><b>${esc(site.name)}</b> · 매주 월요일 갱신</p>
 <p>자료: 구글 트렌드 · 네이버 데이터랩 · Tranco</p>
 <p><a href="${BASE}/about/">순위 매기는 법</a> <a href="${BASE}/terms/">이용약관</a></p>${site.operator ? `\n<p>운영: ${esc(site.operator)}</p>` : ''}${site.contact ? `\n<p>정정·삭제 요청: ${esc(site.contact)}</p>` : ''}
-<p>ⓒ ${new Date().getFullYear()} ${esc(site.name)} · 무단 전재 및 재배포 금지</p></div>
+<p>ⓒ ${esc(site.name)} · 무단 전재 및 재배포 금지</p></div>
 </div>
 </body>
 </html>
