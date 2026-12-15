@@ -1,7 +1,7 @@
 :root { --ink: #1c2330; --sub: #667085; --line: #e3e6ec; --navy: #3f7d1a; --link: #1f4fa3; --tint: #f4f9ec; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 0 14px; background: #fff; color: var(--ink); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif; -webkit-text-size-adjust: 100%; }
-#wrap { max-width: 800px; margin: 0 auto; }
+#wrap { max-width: 1040px; margin: 0 auto; }
 a, a:visited { color: var(--ink); text-decoration-color: #b9c2d0; text-underline-offset: 3px; }
 a:hover { color: var(--navy); text-decoration-color: var(--navy); }
 
